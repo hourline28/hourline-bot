@@ -13,19 +13,7 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short"
     },
-    "LINK": {
-      "morning_type": "Futures Short",
-      "last_alerted_type": "Futures Short"
-    },
-    "AVAX": {
-      "morning_type": "Futures Short",
-      "last_alerted_type": "Futures Short"
-    },
-    "SUI": {
-      "morning_type": "Futures Short",
-      "last_alerted_type": "Futures Short"
-    },
-    "DOGE": {
+    "BNB": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short"
     },
@@ -33,11 +21,183 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short"
     },
-    "ARB": {
+    "DOGE": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short"
     },
     "ADA": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "TRX": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "AVAX": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "SHIB": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "LINK": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "DOT": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "BCH": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "NEAR": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "LTC": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "SUI": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "PEPE": {
+      "morning_type": "Futures Long",
+      "last_alerted_type": "Futures Long"
+    },
+    "UNI": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "APT": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ICP": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "FET": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ETC": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "RENDER": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "POL": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "FIL": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ARB": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "OP": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ATOM": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "INJ": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "IMX": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "STX": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "AAVE": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "GRT": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "RUNE": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "SEI": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ALGO": {
+      "morning_type": "Futures Long",
+      "last_alerted_type": "Futures Long"
+    },
+    "FTM": {
+      "morning_type": "Futures Long",
+      "last_alerted_type": "Futures Long"
+    },
+    "SAND": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "MANA": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "AXS": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "THETA": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "HBAR": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "VET": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "EGLD": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "EOS": {
+      "morning_type": "Spot Long",
+      "last_alerted_type": "Spot Long"
+    },
+    "FLOW": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "XTZ": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "GALA": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "CHZ": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "KAVA": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short"
     }
