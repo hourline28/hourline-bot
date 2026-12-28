@@ -1,11 +1,18 @@
 import os
 import sys
 import json
+import time
 import requests
 from datetime import datetime, timezone, timedelta
 
 # ---------------- CONFIG ----------------
-COINS = ["BTC", "ETH", "SOL", "LINK", "AVAX", "SUI", "DOGE", "XRP", "ARB", "ADA"]
+COINS = [
+    "BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "TRX", "AVAX", "SHIB",
+    "LINK", "DOT", "BCH", "NEAR", "LTC", "SUI", "PEPE", "UNI", "APT", "ICP",
+    "FET", "ETC", "RENDER", "POL", "FIL", "ARB", "OP", "ATOM", "INJ", "IMX",
+    "STX", "AAVE", "GRT", "RUNE", "SEI", "ALGO", "FTM", "SAND", "MANA", "AXS",
+    "THETA", "HBAR", "VET", "EGLD", "EOS", "FLOW", "XTZ", "GALA", "CHZ", "KAVA"
+]
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
@@ -37,32 +44,88 @@ def save_state(state):
         json.dump(state, f, indent=2)
 
 
-# ---------------- DATA FETCHING ----------------
+# ---------------- SILENT MULTI-EXCHANGE DATA FETCHING ----------------
 def fetch_klines_binance(symbol: str, interval: str, limit: int = 250):
     url = "https://data-api.binance.vision/api/v3/klines"
     params = {"symbol": f"{symbol}USDT", "interval": interval, "limit": limit}
-    r = requests.get(url, params=params, timeout=10)
+    r = requests.get(url, params=params, timeout=8)
     r.raise_for_status()
     return [[float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5])] for x in r.json()]
 
 
-def fetch_klines_okx(symbol: str, bar: str, limit: int = 250):
-    # OKX fallback if Binance vision is blocked on runner
+def fetch_klines_okx(symbol: str, timeframe: str, limit: int = 250):
+    okx_map = {"4h": "4H", "1d": "1D", "1w": "1W", "1M": "1M"}
     url = "https://www.okx.com/api/v5/market/candles"
-    params = {"instId": f"{symbol}-USDT", "bar": bar, "limit": min(limit, 300)}
-    r = requests.get(url, params=params, timeout=10)
+    params = {"instId": f"{symbol}-USDT", "bar": okx_map[timeframe], "limit": min(limit, 300)}
+    r = requests.get(url, params=params, timeout=8)
     r.raise_for_status()
     data = r.json().get("data", [])
-    data.reverse()  # oldest -> newest
+    if not data:
+        raise ValueError("Empty OKX data")
+    data.reverse()
     return [[float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5])] for x in data]
 
 
+def fetch_klines_bybit(symbol: str, timeframe: str, limit: int = 250):
+    bybit_map = {"4h": "240", "1d": "D", "1w": "W", "1M": "M"}
+    url = "https://api.bybit.com/v5/market/kline"
+    params = {"category": "spot", "symbol": f"{symbol}USDT", "interval": bybit_map[timeframe], "limit": min(limit, 200)}
+    r = requests.get(url, params=params, timeout=8)
+    r.raise_for_status()
+    data = r.json().get("result", {}).get("list", [])
+    if not data:
+        raise ValueError("Empty Bybit data")
+    data.reverse()
+    return [[float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5])] for x in data]
+
+
+def fetch_klines_kraken(symbol: str, timeframe: str):
+    kraken_sym = "XBT" if symbol == "BTC" else symbol
+    kraken_map = {"4h": 240, "1d": 1440, "1w": 10080, "1M": 21600}
+    url = "https://api.kraken.com/0/public/OHLC"
+    params = {"pair": f"{kraken_sym}USD", "interval": kraken_map[timeframe]}
+    r = requests.get(url, params=params, timeout=8)
+    r.raise_for_status()
+    res = r.json()
+    if res.get("error"):
+        raise ValueError(f"Kraken error: {res['error']}")
+    result = res.get("result", {})
+    key = next((k for k in result.keys() if k != "last"), None)
+    if not key or not result[key]:
+        raise ValueError("Empty Kraken data")
+    return [[float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[6])] for x in result[key]]
+
+
+def fetch_klines_coinbase(symbol: str, timeframe: str):
+    cb_map = {"4h": 21600, "1d": 86400, "1w": 86400, "1M": 86400}
+    url = f"https://api.exchange.coinbase.com/products/{symbol}-USD/candles"
+    params = {"granularity": cb_map[timeframe]}
+    r = requests.get(url, params=params, timeout=8)
+    r.raise_for_status()
+    rows = r.json()
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Empty Coinbase data")
+    rows.reverse()
+    return [[float(x[3]), float(x[2]), float(x[1]), float(x[4]), float(x[5])] for x in rows]
+
+
 def get_candles(symbol: str, timeframe: str, limit: int = 250):
-    okx_map = {"4h": "4H", "1d": "1D", "1w": "1W", "1M": "1M"}
-    try:
-        return fetch_klines_binance(symbol, timeframe, limit), "Binance"
-    except Exception:
-        return fetch_klines_okx(symbol, okx_map[timeframe], limit), "OKX"
+    providers = [
+        lambda: fetch_klines_binance(symbol, timeframe, limit),
+        lambda: fetch_klines_okx(symbol, timeframe, limit),
+        lambda: fetch_klines_bybit(symbol, timeframe, limit),
+        lambda: fetch_klines_kraken(symbol, timeframe),
+        lambda: fetch_klines_coinbase(symbol, timeframe),
+    ]
+    last_err = None
+    for fn in providers:
+        try:
+            data = fn()
+            if data:
+                return data
+        except Exception as e:
+            last_err = e
+    raise last_err or RuntimeError(f"No candle data available for {symbol} ({timeframe})")
 
 
 # ---------------- INDICATORS ----------------
@@ -99,7 +162,6 @@ def rsi_series(closes, period=14):
 
 
 def detect_rsi_divergence(closes, lows, highs, rsis, lookback=30):
-    """Simple recent pivot divergence check on the last `lookback` candles."""
     if len(closes) < lookback + 5 or len(rsis) < lookback + 5:
         return "None"
     l_win = lows[-lookback:]
@@ -107,13 +169,11 @@ def detect_rsi_divergence(closes, lows, highs, rsis, lookback=30):
     r_win = rsis[-lookback:]
 
     mid = lookback // 2
-    # Bullish divergence: lower low in price, higher low in RSI
     l1_idx = l_win[:mid].index(min(l_win[:mid]))
     l2_idx = mid + l_win[mid:].index(min(l_win[mid:]))
     if l_win[l2_idx] < l_win[l1_idx] and r_win[l2_idx] > r_win[l1_idx] + 2.5 and r_win[l2_idx] < 45:
         return "Bullish Div (4h)"
 
-    # Bearish divergence: higher high in price, lower high in RSI
     h1_idx = h_win[:mid].index(max(h_win[:mid]))
     h2_idx = mid + h_win[mid:].index(max(h_win[mid:]))
     if h_win[h2_idx] > h_win[h1_idx] and r_win[h2_idx] < r_win[h1_idx] - 2.5 and r_win[h2_idx] > 55:
@@ -141,15 +201,17 @@ def fmt_num(p):
         return f"{p:,.2f}"
     if p >= 1:
         return f"{p:.2f}"
-    return f"{p:.3f}"
+    if p >= 0.01:
+        return f"{p:.4f}"
+    return f"{p:.6f}"
 
 
-# ---------------- ANALYSIS ----------------
+# ---------------- ANALYSIS & CONVICTION SCORING ----------------
 def analyze_coin(sym: str):
-    c4h, src = get_candles(sym, "4h", 120)
-    c1d, _ = get_candles(sym, "1d", 220)
-    c1w, _ = get_candles(sym, "1w", 60)
-    c1m, _ = get_candles(sym, "1M", 24)
+    c4h = get_candles(sym, "4h", 120)
+    c1d = get_candles(sym, "1d", 220)
+    c1w = get_candles(sym, "1w", 60)
+    c1m = get_candles(sym, "1M", 24)
 
     closes_4h = [x[3] for x in c4h]
     lows_4h = [x[2] for x in c4h]
@@ -178,7 +240,6 @@ def analyze_coin(sym: str):
 
     div = detect_rsi_divergence(closes_4h, lows_4h, highs_4h, rsis_4h)
 
-    # Signal classification & strength
     trends = [t_d, t_w, t_m, t_y]
     up_count = trends.count("Up")
     down_count = trends.count("Down")
@@ -203,9 +264,30 @@ def analyze_coin(sym: str):
         or (abs(chg_24h) >= 6.5 and (up_count == 4 or down_count >= 3))
     )
 
+    # Conviction score (0–100) to rank the Top 10 out of 50
+    score = 0
+    if sig_type == "Spot Long":
+        score += up_count * 12
+        score += len(above) * 8
+        if div == "Bullish Div (4h)":
+            score += 25
+    elif sig_type == "Futures Short":
+        score += down_count * 12
+        score += (3 - len(above)) * 8
+        if div == "Bearish Div (4h)":
+            score += 25
+    else:
+        score += up_count * 10
+        score += len(above) * 5
+        if div == "Bullish Div (4h)":
+            score += 20
+
+    if is_strong:
+        score += 15
+    score += min(abs(chg_24h), 10.0)  # Slight tie-breaker for active momentum
+
     return {
         "sym": sym,
-        "source": src,
         "price": price,
         "chg_24h": chg_24h,
         "trends": trends,
@@ -218,19 +300,21 @@ def analyze_coin(sym: str):
         "t2": t2,
         "inv": inv,
         "strong": is_strong,
+        "score": round(score, 1),
     }
 
 
-# ---------------- NOTIFICATIONS ----------------
+# ---------------- NOTIFICATIONS (AUTO-CHUNKED) ----------------
 def send_telegram(text: str):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         return
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    requests.post(
-        url,
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"},
-        timeout=10,
-    )
+    for i in range(0, len(text), 3900):
+        requests.post(
+            url,
+            json={"chat_id": TELEGRAM_CHAT_ID, "text": text[i : i + 3900], "parse_mode": "HTML"},
+            timeout=10,
+        )
 
 
 def send_discord(text: str):
@@ -249,13 +333,25 @@ def notify(text: str):
 
 # ---------------- MAIN ----------------
 def main():
-    pt_now = datetime.now(timezone(timedelta(hours=-8)))  # PST (adjust to -7 for PDT if desired)
+    pt_now = datetime.now(timezone(timedelta(hours=-8)))
     today_str = pt_now.strftime("%Y-%m-%d")
-    results = [analyze_coin(s) for s in COINS]
+
+    results = []
+    for sym in COINS:
+        try:
+            results.append(analyze_coin(sym))
+        except Exception as e:
+            print(f"Skipping {sym}: {e}")
+        time.sleep(0.08)  # Gentle pacing across 50 coins
+
+    if not results:
+        print("No coin data could be fetched.")
+        return
+
     state = load_state()
 
     if MODE == "morning":
-        # Save morning baseline for every coin
+        # Save baseline for ALL 50 coins
         state = {
             "date": today_str,
             "coins": {
@@ -268,20 +364,21 @@ def main():
         }
         save_state(state)
 
+        # Send only the TOP 10 highest-conviction setups
+        top_10 = sorted(results, key=lambda x: x["score"], reverse=True)[:10]
         lines = [
             f"<b>Hourline Morning Note — {pt_now.strftime('%b %d, %Y %I:%M %p PT')}</b>",
-            "Multi-timeframe scan (D / W / M / Y) + 4h RSI Div + Daily EMA:\n",
+            f"Scanned {len(results)} coins — <b>Top 10 Highest-Conviction Setups</b>:\n",
         ]
-        for r in results:
+        for idx, r in enumerate(top_10, start=1):
             t_str = "/".join(x[0] for x in r["trends"])
             lines.append(
-                f"<b>{r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}\n"
+                f"<b>{idx}. {r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}\n"
                 f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
-                f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv (SL): {r['inv']}\n"
+                f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | SL: {r['inv']}\n"
             )
         notify("\n".join(lines))
     else:
-        # Check for bullish shifts compared to the morning baseline
         bullish_shifts = []
         state_changed = False
         coins_state = state.get("coins", {})
@@ -295,7 +392,6 @@ def main():
             if morning_type:
                 prev_rank = BIAS_RANK.get(last_alerted or morning_type, 0)
                 curr_rank = BIAS_RANK.get(r["type"], 0)
-                # Alert if bias upgraded to a more bullish signal (e.g. Short -> Long, or Futures Long -> Spot Long)
                 if curr_rank > prev_rank and r["type"] in ("Futures Long", "Spot Long"):
                     bullish_shifts.append((r, morning_type))
                     coins_state[sym] = {
@@ -304,7 +400,6 @@ def main():
                     }
                     state_changed = True
             else:
-                # First time seeing this coin without a morning snapshot
                 coins_state[sym] = {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
@@ -318,11 +413,12 @@ def main():
         strong = [r for r in results if r["strong"]]
 
         if not bullish_shifts and not strong:
-            print("Hourly check complete: quiet (no bullish shifts or strong signals).")
+            print(f"Hourly check complete ({len(results)} coins): quiet (no Buy Shifts or Strong Signals).")
             return
 
         lines = [
-            f"<b>Hourline Hourly Alert — {pt_now.strftime('%I:%M %p PT')}</b>\n"
+            f"<b>Hourline Hourly Alert — {pt_now.strftime('%I:%M %p PT')}</b>",
+            f"Scanned {len(results)} coins:\n",
         ]
 
         if bullish_shifts:
@@ -344,7 +440,7 @@ def main():
                 lines.append(
                     f"<b>{r['sym']} — {r['type']}</b> (${fmt_num(r['price'])}, {r['chg_24h']:+.2f}%)\n"
                     f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
-                    f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv (SL): {r['inv']}\n"
+                    f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | SL: {r['inv']}\n"
                 )
 
         notify("\n".join(lines))
