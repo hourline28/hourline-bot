@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-28",
+  "coins": {
+    "BTC": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ETH": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "SOL": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "LINK": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "AVAX": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "SUI": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "DOGE": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "XRP": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ARB": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    },
+    "ADA": {
+      "morning_type": "Futures Short",
+      "last_alerted_type": "Futures Short"
+    }
+  }
+}
