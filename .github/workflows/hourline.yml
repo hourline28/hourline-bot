@@ -1,0 +1,43 @@
+name: Hourline Market Scanner
+
+on:
+  schedule:
+    # Full Morning Note: 8:00 AM PST (16:00 UTC)
+    - cron: '0 16 * * *'
+    # Hourly Strong-Signal Check: 6:00 AM to 10:00 PM PST
+    - cron: '0 14-23,0-6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (morning or hourly)'
+        required: true
+        default: 'morning'
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Hourline Bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python hourline_bot.py "${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "0 16 * * *" ]; then
+            python hourline_bot.py morning
+          else
+            python hourline_bot.py hourly
+          fi
