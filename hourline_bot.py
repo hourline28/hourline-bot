@@ -12,6 +12,29 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "hourly"  # "morning" or "hourly"
+STATE_FILE = "state.json"
+
+BIAS_RANK = {
+    "Futures Short": 0,
+    "Futures Long": 1,
+    "Spot Long": 2,
+}
+
+
+# ---------------- STATE MEMORY ----------------
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return {"date": "", "coins": {}}
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {"date": "", "coins": {}}
+
+
+def save_state(state):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
 
 
 # ---------------- DATA FETCHING ----------------
@@ -227,9 +250,24 @@ def notify(text: str):
 # ---------------- MAIN ----------------
 def main():
     pt_now = datetime.now(timezone(timedelta(hours=-8)))  # PST (adjust to -7 for PDT if desired)
+    today_str = pt_now.strftime("%Y-%m-%d")
     results = [analyze_coin(s) for s in COINS]
+    state = load_state()
 
     if MODE == "morning":
+        # Save morning baseline for every coin
+        state = {
+            "date": today_str,
+            "coins": {
+                r["sym"]: {
+                    "morning_type": r["type"],
+                    "last_alerted_type": r["type"],
+                }
+                for r in results
+            },
+        }
+        save_state(state)
+
         lines = [
             f"<b>Hourline Morning Note — {pt_now.strftime('%b %d, %Y %I:%M %p PT')}</b>",
             "Multi-timeframe scan (D / W / M / Y) + 4h RSI Div + Daily EMA:\n",
@@ -239,24 +277,76 @@ def main():
             lines.append(
                 f"<b>{r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}\n"
                 f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
-                f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv: {r['inv']}\n"
+                f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv (SL): {r['inv']}\n"
             )
         notify("\n".join(lines))
     else:
+        # Check for bullish shifts compared to the morning baseline
+        bullish_shifts = []
+        state_changed = False
+        coins_state = state.get("coins", {})
+
+        for r in results:
+            sym = r["sym"]
+            prev_info = coins_state.get(sym, {})
+            morning_type = prev_info.get("morning_type")
+            last_alerted = prev_info.get("last_alerted_type")
+
+            if morning_type:
+                prev_rank = BIAS_RANK.get(last_alerted or morning_type, 0)
+                curr_rank = BIAS_RANK.get(r["type"], 0)
+                # Alert if bias upgraded to a more bullish signal (e.g. Short -> Long, or Futures Long -> Spot Long)
+                if curr_rank > prev_rank and r["type"] in ("Futures Long", "Spot Long"):
+                    bullish_shifts.append((r, morning_type))
+                    coins_state[sym] = {
+                        "morning_type": morning_type,
+                        "last_alerted_type": r["type"],
+                    }
+                    state_changed = True
+            else:
+                # First time seeing this coin without a morning snapshot
+                coins_state[sym] = {
+                    "morning_type": r["type"],
+                    "last_alerted_type": r["type"],
+                }
+                state_changed = True
+
+        if state_changed:
+            state["coins"] = coins_state
+            save_state(state)
+
         strong = [r for r in results if r["strong"]]
-        if not strong:
-            print("Hourly check complete: quiet (no strong signals).")
+
+        if not bullish_shifts and not strong:
+            print("Hourly check complete: quiet (no bullish shifts or strong signals).")
             return
+
         lines = [
-            f"<b>Hourline Strong Signal Alert — {pt_now.strftime('%I:%M %p PT')}</b>\n"
+            f"<b>Hourline Hourly Alert — {pt_now.strftime('%I:%M %p PT')}</b>\n"
         ]
-        for r in strong:
-            t_str = "/".join(x[0] for x in r["trends"])
-            lines.append(
-                f"<b>{r['sym']} — {r['type']}</b> (${fmt_num(r['price'])}, {r['chg_24h']:+.2f}%)\n"
-                f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
-                f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv: {r['inv']}\n"
-            )
+
+        if bullish_shifts:
+            lines.append("<b>BUY SHIFT DETECTED (vs. Morning Note):</b>\n")
+            for r, morning_type in bullish_shifts:
+                t_str = "/".join(x[0] for x in r["trends"])
+                lines.append(
+                    f"<b>{r['sym']} — BUY ({r['type']})</b> | Was: {morning_type}\n"
+                    f"Price: ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | Trend: {t_str} | RSI: {r['rsi']}\n"
+                    f"Entry: {r['entry']}\n"
+                    f"Target 1: {r['t1']} | Target 2: {r['t2']}\n"
+                    f"Stop-Loss (Inv): {r['inv']}\n"
+                )
+
+        if strong:
+            lines.append("<b>Strong Signal Alerts:</b>\n")
+            for r in strong:
+                t_str = "/".join(x[0] for x in r["trends"])
+                lines.append(
+                    f"<b>{r['sym']} — {r['type']}</b> (${fmt_num(r['price'])}, {r['chg_24h']:+.2f}%)\n"
+                    f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
+                    f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | Inv (SL): {r['inv']}\n"
+                )
+
         notify("\n".join(lines))
 
 
