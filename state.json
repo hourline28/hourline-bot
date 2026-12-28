@@ -143,7 +143,7 @@
     },
     "ALGO": {
       "morning_type": "Futures Long",
-      "last_alerted_type": "Futures Long"
+      "last_alerted_type": "Spot Long"
     },
     "FTM": {
       "morning_type": "Futures Long",
