@@ -1233,16 +1233,40 @@
         if (!botState || !botState.coins) return;
 
         const local = loadBaseline() || { savedAt: botState.date || "Bot", coins: {} };
+        const syncedLogDaily = [];
 
         for (const [sym, info] of Object.entries(botState.coins)) {
           if (info && info.morning_type) {
             const syncedPrice = Number(info.morning_price) || local.coins[sym]?.price || 0;
             local.coins[sym] = { type: info.morning_type, price: syncedPrice };
+
+            // Keep Daily Outcome Log aligned with the exact same bot baseline
+            syncedLogDaily.push({
+              timestamp: botState.date || "Bot Sync",
+              sym,
+              type: info.morning_type,
+              baselinePrice: syncedPrice
+            });
           }
+        }
+
+        // Sync live prices from bot if available so both devices compare identical prices
+        if (liveResults.length) {
+          liveResults = liveResults.map(r => {
+            const info = botState.coins[r.sym];
+            const botPrice = info && Number(info.current_price);
+            return botPrice ? { ...r, price: botPrice } : r;
+          });
         }
 
         local.savedAt = `${botState.date || "Today"} (Bot Sync)`;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+
+        // Update Daily Outcome Log to match bot baseline
+        const log = loadOutcomeLog();
+        log.daily = syncedLogDaily;
+        saveOutcomeLog(log);
+
         renderAll();
       } catch (e) {
         console.warn("Bot state.json sync skipped:", e);
