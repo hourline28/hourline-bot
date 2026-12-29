@@ -134,6 +134,49 @@
       <div id="scoreChips" class="flex flex-wrap gap-2 text-xs max-h-36 overflow-y-auto pt-1"></div>
     </section>
 
+    <!-- WIN-RATE LOG HISTORY (DAILY / WEEKLY / MONTHLY / YEARLY) -->
+    <section class="glass rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">Win-Rate Log History</h2>
+          <p class="text-xs text-slate-400 mt-0.5">End-of-day graded results rolled up by Daily, Weekly, Monthly &amp; Yearly (±0.25% flat buffer).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Period Tabs -->
+          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1" id="historyPeriodTabs">
+            <button data-hperiod="daily" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Daily</button>
+            <button data-hperiod="weekly" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Weekly</button>
+            <button data-hperiod="monthly" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Monthly</button>
+            <button data-hperiod="yearly" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Yearly</button>
+          </div>
+          <span id="overallWinBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 mono">Overall: —</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-72 overflow-y-auto">
+        <table class="w-full text-left border-collapse min-w-[560px]">
+          <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-5 py-3">Period</th>
+              <th class="px-5 py-3">Days Graded</th>
+              <th class="px-5 py-3">Right</th>
+              <th class="px-5 py-3">Wrong</th>
+              <th class="px-5 py-3">Flat</th>
+              <th class="px-5 py-3">Win Rate</th>
+            </tr>
+          </thead>
+          <tbody id="dailyHistoryBody" class="divide-y divide-slate-800/60 text-xs">
+            <tr>
+              <td colspan="6" class="px-5 py-6 text-center text-slate-400">
+                First end-of-day grade will appear after the next 8:00 AM PT run.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- PREDICTION VS. ACTUAL OUTCOME LOG -->
     <section class="glass rounded-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -345,6 +388,8 @@
     let activeScoreScope = "ALL"; // "ALL" or "TOP10"
     let searchQuery = "";
     let activeLogPeriod = "daily";
+    let activeHistoryPeriod = "daily";
+    let dailyHistoryRows = [];
     let currentPage = 1;
 
     const connBadge = document.getElementById("connBadge");
@@ -454,6 +499,87 @@
           }));
         });
         saveOutcomeLog(log);
+      }
+    }
+
+    // ---------------- WIN-RATE LOG HISTORY (DAILY / WEEKLY / MONTHLY / YEARLY) ----------------
+    function getIsoWeekKey(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dayNum = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function renderDailyHistory() {
+      const body = document.getElementById("dailyHistoryBody");
+      if (!dailyHistoryRows.length) return;
+
+      const groups = new Map();
+      let totalR = 0, totalW = 0;
+
+      dailyHistoryRows.forEach(d => {
+        totalR += d.right || 0;
+        totalW += d.wrong || 0;
+
+        let key = d.date;
+        if (activeHistoryPeriod === "weekly") key = getIsoWeekKey(d.date);
+        else if (activeHistoryPeriod === "monthly") key = d.date.slice(0, 7);
+        else if (activeHistoryPeriod === "yearly") key = d.date.slice(0, 4);
+
+        if (!groups.has(key)) {
+          groups.set(key, { key, days: 0, right: 0, wrong: 0, flat: 0 });
+        }
+        const g = groups.get(key);
+        g.days += 1;
+        g.right += d.right || 0;
+        g.wrong += d.wrong || 0;
+        g.flat += d.flat || 0;
+      });
+
+      const list = Array.from(groups.values()).sort((a, b) => b.key.localeCompare(a.key));
+
+      body.innerHTML = list.map(g => {
+        const decided = g.right + g.wrong;
+        const wrVal = decided > 0 ? (g.right / decided) * 100 : null;
+        const wr = wrVal !== null ? wrVal.toFixed(1) + "%" : "—";
+        const wrCls = wrVal === null
+          ? "text-slate-400"
+          : wrVal >= 55
+          ? "text-emerald-400"
+          : wrVal >= 45
+          ? "text-amber-300"
+          : "text-rose-400";
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-5 py-2.5 font-semibold text-white mono">${g.key}</td>
+            <td class="px-5 py-2.5 mono text-slate-300">${g.days}</td>
+            <td class="px-5 py-2.5 mono text-emerald-400 font-semibold">${g.right}</td>
+            <td class="px-5 py-2.5 mono text-rose-400 font-semibold">${g.wrong}</td>
+            <td class="px-5 py-2.5 mono text-slate-400">${g.flat}</td>
+            <td class="px-5 py-2.5 mono font-bold ${wrCls}">${wr}</td>
+          </tr>`;
+      }).join("");
+
+      const overallDecided = totalR + totalW;
+      document.getElementById("overallWinBadge").textContent = overallDecided > 0
+        ? `Overall: ${((totalR / overallDecided) * 100).toFixed(1)}% (${totalR}R / ${totalW}W)`
+        : "Overall: —";
+    }
+
+    async function loadDailyHistory() {
+      try {
+        const res = await fetch("./daily_history.json?t=" + Date.now());
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) return;
+        dailyHistoryRows = rows;
+        renderDailyHistory();
+      } catch (e) {
+        console.warn("daily_history.json not created yet:", e);
       }
     }
 
@@ -1143,6 +1269,17 @@
       };
     });
 
+    document.querySelectorAll(".hperiod-tab").forEach(btn => {
+      btn.onclick = () => {
+        activeHistoryPeriod = btn.dataset.hperiod;
+        document.querySelectorAll(".hperiod-tab").forEach(b => {
+          b.className = "hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer";
+        });
+        btn.className = "hperiod-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderDailyHistory();
+      };
+    });
+
     document.querySelectorAll(".log-tab").forEach(btn => {
       btn.onclick = () => {
         activeLogPeriod = btn.dataset.period;
@@ -1240,7 +1377,6 @@
             const syncedPrice = Number(info.morning_price) || local.coins[sym]?.price || 0;
             local.coins[sym] = { type: info.morning_type, price: syncedPrice };
 
-            // Keep Daily Outcome Log aligned with the exact same bot baseline
             syncedLogDaily.push({
               timestamp: botState.date || "Bot Sync",
               sym,
@@ -1262,7 +1398,6 @@
         local.savedAt = `${botState.date || "Today"} (Bot Sync)`;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
 
-        // Update Daily Outcome Log to match bot baseline
         const log = loadOutcomeLog();
         log.daily = syncedLogDaily;
         saveOutcomeLog(log);
@@ -1276,6 +1411,7 @@
     window.addEventListener("load", async () => {
       await loadAll();
       await syncBaselineFromBot();
+      await loadDailyHistory();
     });
   </script>
 </body>
