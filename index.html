@@ -1174,7 +1174,34 @@
     };
     document.getElementById("refreshBtn").onclick = loadAll;
 
-    window.addEventListener("load", loadAll);
+    async function syncBaselineFromBot() {
+      try {
+        const res = await fetch("./state.json?t=" + Date.now());
+        if (!res.ok) return;
+        const botState = await res.json();
+        if (!botState || !botState.coins) return;
+
+        const local = loadBaseline() || { savedAt: botState.date || "Bot", coins: {} };
+
+        for (const [sym, info] of Object.entries(botState.coins)) {
+          if (info && info.morning_type) {
+            const existingPrice = local.coins[sym]?.price || 0;
+            local.coins[sym] = { type: info.morning_type, price: existingPrice };
+          }
+        }
+
+        local.savedAt = `${botState.date || "Today"} (Bot Sync)`;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+        renderAll();
+      } catch (e) {
+        console.warn("Bot state.json sync skipped:", e);
+      }
+    }
+
+    window.addEventListener("load", async () => {
+      await loadAll();
+      await syncBaselineFromBot();
+    });
   </script>
 </body>
 </html>
