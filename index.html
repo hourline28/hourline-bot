@@ -136,13 +136,19 @@
 
     <!-- WIN-RATE LOG HISTORY (DAILY / WEEKLY / MONTHLY / YEARLY) -->
     <section class="glass rounded-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-white">Win-Rate Log History</h2>
           <p class="text-xs text-slate-400 mt-0.5">End-of-day graded results rolled up by Daily, Weekly, Monthly &amp; Yearly (±0.25% flat buffer).</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Scope Toggle: All 50 vs Top 10 Only -->
+          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1" id="historyScopeTabs">
+            <button data-hscope="ALL" class="hscope-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All 50</button>
+            <button data-hscope="TOP10" class="hscope-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Top 10 Only</button>
+          </div>
+
           <!-- Period Tabs -->
           <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1" id="historyPeriodTabs">
             <button data-hperiod="daily" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Daily</button>
@@ -150,12 +156,22 @@
             <button data-hperiod="monthly" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Monthly</button>
             <button data-hperiod="yearly" class="hperiod-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Yearly</button>
           </div>
+
           <span id="overallWinBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 mono">Overall: —</span>
         </div>
       </div>
 
+      <!-- Mini Win-Rate Trend Bar Chart -->
+      <div id="winTrendWrap" class="hidden px-5 py-3 bg-slate-900/40 border-b border-slate-800/80">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+          <span>Win-Rate Trend (Oldest → Newest)</span>
+          <span class="mono">Green ≥ 55% • Amber 45–54% • Rose &lt; 45%</span>
+        </div>
+        <div id="winTrendBars" class="flex items-end gap-1.5 h-16"></div>
+      </div>
+
       <div class="overflow-x-auto max-h-72 overflow-y-auto">
-        <table class="w-full text-left border-collapse min-w-[560px]">
+        <table class="w-full text-left border-collapse min-w-[640px]">
           <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
             <tr class="text-[11px] uppercase tracking-wider text-slate-400">
               <th class="px-5 py-3">Period</th>
@@ -164,11 +180,12 @@
               <th class="px-5 py-3">Wrong</th>
               <th class="px-5 py-3">Flat</th>
               <th class="px-5 py-3">Win Rate</th>
+              <th class="px-5 py-3">Lose Rate</th>
             </tr>
           </thead>
           <tbody id="dailyHistoryBody" class="divide-y divide-slate-800/60 text-xs">
             <tr>
-              <td colspan="6" class="px-5 py-6 text-center text-slate-400">
+              <td colspan="7" class="px-5 py-6 text-center text-slate-400">
                 First end-of-day grade will appear after the next 8:00 AM PT run.
               </td>
             </tr>
@@ -389,6 +406,7 @@
     let searchQuery = "";
     let activeLogPeriod = "daily";
     let activeHistoryPeriod = "daily";
+    let activeHistoryScope = "ALL"; // "ALL" or "TOP10"
     let dailyHistoryRows = [];
     let currentPage = 1;
 
@@ -515,14 +533,20 @@
 
     function renderDailyHistory() {
       const body = document.getElementById("dailyHistoryBody");
+      const trendWrap = document.getElementById("winTrendWrap");
+      const trendBars = document.getElementById("winTrendBars");
       if (!dailyHistoryRows.length) return;
 
       const groups = new Map();
       let totalR = 0, totalW = 0;
 
       dailyHistoryRows.forEach(d => {
-        totalR += d.right || 0;
-        totalW += d.wrong || 0;
+        const rVal = activeHistoryScope === "TOP10" ? (d.top10_right || 0) : (d.right || 0);
+        const wVal = activeHistoryScope === "TOP10" ? (d.top10_wrong || 0) : (d.wrong || 0);
+        const fVal = activeHistoryScope === "TOP10" ? (d.top10_flat || 0) : (d.flat || 0);
+
+        totalR += rVal;
+        totalW += wVal;
 
         let key = d.date;
         if (activeHistoryPeriod === "weekly") key = getIsoWeekKey(d.date);
@@ -534,17 +558,21 @@
         }
         const g = groups.get(key);
         g.days += 1;
-        g.right += d.right || 0;
-        g.wrong += d.wrong || 0;
-        g.flat += d.flat || 0;
+        g.right += rVal;
+        g.wrong += wVal;
+        g.flat += fVal;
       });
 
       const list = Array.from(groups.values()).sort((a, b) => b.key.localeCompare(a.key));
 
+      // Render Table Rows with Win Rate % and Lose Rate %
       body.innerHTML = list.map(g => {
         const decided = g.right + g.wrong;
         const wrVal = decided > 0 ? (g.right / decided) * 100 : null;
+        const lrVal = wrVal !== null ? (100 - wrVal) : null;
+
         const wr = wrVal !== null ? wrVal.toFixed(1) + "%" : "—";
+        const lr = lrVal !== null ? lrVal.toFixed(1) + "%" : "—";
         const wrCls = wrVal === null
           ? "text-slate-400"
           : wrVal >= 55
@@ -561,13 +589,38 @@
             <td class="px-5 py-2.5 mono text-rose-400 font-semibold">${g.wrong}</td>
             <td class="px-5 py-2.5 mono text-slate-400">${g.flat}</td>
             <td class="px-5 py-2.5 mono font-bold ${wrCls}">${wr}</td>
+            <td class="px-5 py-2.5 mono font-semibold text-slate-300">${lr}</td>
           </tr>`;
       }).join("");
 
+      // Render Mini Win-Rate Trend Bar Chart (oldest -> newest, up to 30 bars)
+      const chartList = list.slice().reverse().slice(-30);
+      if (chartList.length > 0) {
+        trendWrap.classList.remove("hidden");
+        trendBars.innerHTML = chartList.map(g => {
+          const decided = g.right + g.wrong;
+          const wrVal = decided > 0 ? (g.right / decided) * 100 : 0;
+          const heightPct = decided > 0 ? Math.max(10, Math.round(wrVal)) : 6;
+          const barColor = decided === 0
+            ? "bg-slate-700"
+            : wrVal >= 55
+            ? "bg-emerald-500/80 hover:bg-emerald-400"
+            : wrVal >= 45
+            ? "bg-amber-400/80 hover:bg-amber-300"
+            : "bg-rose-500/80 hover:bg-rose-400";
+          const tip = `${g.key}: ${decided > 0 ? wrVal.toFixed(1) + "%" : "—"} (${g.right}R/${g.wrong}W)`;
+          return `
+            <div class="flex-1 h-full flex items-end" title="${tip}">
+              <div class="w-full rounded-t ${barColor} transition-all" style="height: ${heightPct}%;"></div>
+            </div>`;
+        }).join("");
+      }
+
       const overallDecided = totalR + totalW;
+      const scopeTag = activeHistoryScope === "TOP10" ? "Top 10" : "All 50";
       document.getElementById("overallWinBadge").textContent = overallDecided > 0
-        ? `Overall: ${((totalR / overallDecided) * 100).toFixed(1)}% (${totalR}R / ${totalW}W)`
-        : "Overall: —";
+        ? `${scopeTag}: ${((totalR / overallDecided) * 100).toFixed(1)}% (${totalR}R / ${totalW}W)`
+        : `${scopeTag}: —`;
     }
 
     async function loadDailyHistory() {
@@ -1238,6 +1291,49 @@
           <div class="flex justify-between"><span class="text-slate-400">EMA 200</span><span class="mono text-white">$${c.e200}</span></div>
         </div>
       `;
+
+      // Beginner Risk / Position Size Helper
+      const stopPct = (() => {
+        const slNum = parseFloat(String(c.inv).replace(/,/g, ""));
+        return c.price > 0 && Number.isFinite(slNum)
+          ? Math.abs((c.price - slNum) / c.price) * 100
+          : 5;
+      })();
+
+      document.getElementById("drawerBody").insertAdjacentHTML("beforeend", `
+        <div class="bg-slate-900/80 rounded-xl p-4 border border-sky-500/30 space-y-3">
+          <div class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Risk / Position Size Helper</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1">
+              <span class="text-[11px] text-slate-400">Account ($)</span>
+              <input id="calcAccount" type="number" value="100" min="1" step="10"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono text-xs focus:outline-none focus:border-sky-500" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[11px] text-slate-400">Risk per Trade (%)</span>
+              <input id="calcRisk" type="number" value="2" min="0.1" max="10" step="0.5"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono text-xs focus:outline-none focus:border-sky-500" />
+            </label>
+          </div>
+          <div id="calcOutput" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-1 mono"></div>
+        </div>
+      `);
+
+      const updateCalc = () => {
+        const acct = parseFloat(document.getElementById("calcAccount").value) || 0;
+        const riskPct = parseFloat(document.getElementById("calcRisk").value) || 0;
+        const maxLoss = acct * (riskPct / 100);
+        const posSize = stopPct > 0 ? maxLoss / (stopPct / 100) : 0;
+        document.getElementById("calcOutput").innerHTML = `
+          <div class="flex justify-between"><span>Stop-Loss Distance:</span><span class="text-rose-400">${stopPct.toFixed(2)}%</span></div>
+          <div class="flex justify-between"><span>Max Loss if SL hits:</span><span class="text-amber-300">$${maxLoss.toFixed(2)}</span></div>
+          <div class="flex justify-between pt-1 border-t border-slate-800"><span>Suggested Position:</span><span class="text-emerald-400 font-bold">$${posSize.toFixed(2)}</span></div>
+        `;
+      };
+      document.getElementById("calcAccount").addEventListener("input", updateCalc);
+      document.getElementById("calcRisk").addEventListener("input", updateCalc);
+      updateCalc();
+
       document.getElementById("drawerOverlay").classList.remove("hidden");
       document.getElementById("signalDrawer").classList.remove("closed");
     };
@@ -1266,6 +1362,17 @@
         });
         btn.className = "scope-tab text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
         renderAll();
+      };
+    });
+
+    document.querySelectorAll(".hscope-tab").forEach(btn => {
+      btn.onclick = () => {
+        activeHistoryScope = btn.dataset.hscope;
+        document.querySelectorAll(".hscope-tab").forEach(b => {
+          b.className = "hscope-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer";
+        });
+        btn.className = "hscope-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderDailyHistory();
       };
     });
 
