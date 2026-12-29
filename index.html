@@ -22,7 +22,7 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .glass {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(51, 65, 85, 0.6);
@@ -47,32 +47,32 @@
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500/30">
+<body class="min-h-screen antialiased selection:bg-sky-500/30 text-sm">
 
   <!-- TOP STICKY HEADER -->
-  <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 sm:px-6 py-3">
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 sm:px-6 py-3.5">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-white">Hourline</h1>
-          <p class="text-[11px] text-slate-400">Live multi-timeframe crypto signals</p>
+          <h1 class="text-xl font-bold tracking-tight text-white leading-tight">Hourline</h1>
+          <p class="text-xs text-slate-400">Live multi-timeframe crypto signals</p>
         </div>
       </div>
 
       <!-- CLEAN STATUS + ACTION BUTTONS -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span id="connBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="connBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
           Connecting…
         </span>
 
         <button id="saveBaselineBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
-          Save Morning Baseline
+          Save Baseline
         </button>
 
         <button id="refreshBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition cursor-pointer">
@@ -86,90 +86,100 @@
 
     <!-- TOP SCHEDULE CARDS (2-COLUMN GRID) -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="glass rounded-xl p-4 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-400">Morning Note • 8:00 AM PT</span>
-          <h3 class="text-sm font-semibold text-white mt-0.5">Live Daily Market Read</h3>
-          <p class="text-xs text-slate-400 mt-1">
-            Multi-timeframe D / W / M / Y trends &amp; Top 10 conviction setups.
+      <div class="glass rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Morning Note • 8:00 AM PT</span>
+          <h3 class="text-base font-semibold text-white">Live Daily Market Read</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            D / W / M / Y trends &amp; Top 10 setups.
             <span id="lastSync" class="mono text-slate-300"></span>
           </p>
         </div>
-        <button id="openNoteBtn" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+        <button id="openNoteBtn" class="shrink-0 text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
           Preview Note
         </button>
       </div>
 
-      <div class="glass rounded-xl p-4 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[10px] uppercase tracking-wider font-semibold text-amber-400">Hourly Check • Shift Detection</span>
-          <h3 id="alertTitle" class="text-sm font-semibold text-white mt-0.5">Scanning for shifts &amp; strong signals…</h3>
-          <p id="alertDesc" class="text-xs text-slate-400 mt-1">Monitors Buy Shifts and high-conviction alerts vs. morning baseline.</p>
+      <div class="glass rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-amber-400">Hourly Check • Shift Detection</span>
+          <h3 id="alertTitle" class="text-base font-semibold text-white">Scanning for shifts &amp; strong signals…</h3>
+          <p id="alertDesc" class="text-xs text-slate-400 leading-relaxed">Monitors Buy Shifts and high-conviction alerts vs. morning baseline.</p>
         </div>
-        <span id="alertCountBadge" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 mono">0</span>
+        <span id="alertCountBadge" class="shrink-0 text-sm font-bold px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 mono">0</span>
       </div>
     </section>
 
     <!-- LIVE ACCURACY SCORECARD -->
-    <section class="glass rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div id="scoreCircle" class="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-bold text-sm mono">
-          —
+    <section class="glass rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="scoreCircle" class="w-16 h-16 shrink-0 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-white font-bold text-lg mono">
+            —
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base font-semibold text-white">Live Accuracy Scorecard</h3>
+            <p id="scoreSummary" class="text-xs text-slate-300 leading-relaxed">Save a morning baseline to track Right / Wrong / Flat performance.</p>
+            <p class="text-[11px] text-slate-400">Moves within <span class="mono text-slate-300">±0.25%</span> count as <strong class="text-slate-300">Flat</strong> to filter out short-term noise.</p>
+          </div>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-white">Live Accuracy Scorecard</h3>
-          <p id="scoreSummary" class="text-xs text-slate-400">Save a morning baseline to track Right / Wrong / Flat performance.</p>
+
+        <!-- Scope Toggle: All 50 vs Top 10 -->
+        <div class="flex items-center self-start sm:self-center bg-slate-900/90 border border-slate-800 rounded-xl p-1" id="scoreScopeTabs">
+          <button data-scope="ALL" class="scope-tab text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All 50</button>
+          <button data-scope="TOP10" class="scope-tab text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Top 10 Only</button>
         </div>
       </div>
-      <div id="scoreChips" class="flex flex-wrap gap-1.5 text-[10px] max-h-24 overflow-y-auto"></div>
+
+      <div id="scoreChips" class="flex flex-wrap gap-2 text-xs max-h-36 overflow-y-auto pt-1"></div>
     </section>
 
     <!-- PREDICTION VS. ACTUAL OUTCOME LOG -->
-    <section class="glass rounded-xl overflow-hidden">
-      <div class="px-4 py-3.5 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <section class="glass rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h2 class="text-sm font-semibold text-white">Prediction vs. Actual Outcome Log</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Track predicted signals against actual price outcomes across Daily, Weekly, Monthly &amp; Yearly periods.</p>
+          <h2 class="text-base font-semibold text-white">Prediction vs. Actual Outcome Log</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Track predicted signals against actual price outcomes across Daily, Weekly, Monthly &amp; Yearly periods.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- Period Tabs -->
-          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-lg p-0.5" id="logTabs">
-            <button data-period="daily" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Daily</button>
-            <button data-period="weekly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Weekly</button>
-            <button data-period="monthly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Monthly</button>
-            <button data-period="yearly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Yearly</button>
+          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1" id="logTabs">
+            <button data-period="daily" class="log-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Daily</button>
+            <button data-period="weekly" class="log-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Weekly</button>
+            <button data-period="monthly" class="log-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Monthly</button>
+            <button data-period="yearly" class="log-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer">Yearly</button>
           </div>
 
-          <button id="logSnapshotBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
-            Log Current Snapshot
+          <button id="logSnapshotBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
+            Log Snapshot
           </button>
-          <button id="exportCsvBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <button id="exportCsvBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
             Export CSV
           </button>
-          <button id="clearPeriodBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition cursor-pointer">
-            Clear Period
+          <button id="clearPeriodBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition cursor-pointer">
+            Clear
           </button>
         </div>
       </div>
 
       <!-- Log Summary Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 bg-slate-900/50 border-b border-slate-800/80 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 px-5 py-3.5 bg-slate-900/50 border-b border-slate-800/80">
         <div>
-          <span class="text-[10px] uppercase tracking-wider text-slate-400">Win Rate</span>
-          <div id="logWinRate" class="text-base font-bold mono text-emerald-400 mt-0.5">—</div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Win Rate</span>
+          <div id="logWinRate" class="text-lg font-bold mono text-emerald-400 mt-0.5">—</div>
         </div>
         <div>
-          <span class="text-[10px] uppercase tracking-wider text-slate-400">Right / Wrong / Flat</span>
-          <div id="logCounts" class="text-base font-bold mono text-white mt-0.5">0 / 0 / 0</div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Right / Wrong / Flat</span>
+          <div id="logCounts" class="text-lg font-bold mono text-white mt-0.5">0 / 0 / 0</div>
         </div>
         <div>
-          <span class="text-[10px] uppercase tracking-wider text-slate-400">Avg Move %</span>
-          <div id="logAvgMove" class="text-base font-bold mono text-slate-200 mt-0.5">0.00%</div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Avg Move %</span>
+          <div id="logAvgMove" class="text-lg font-bold mono text-slate-200 mt-0.5">0.00%</div>
         </div>
         <div>
-          <span class="text-[10px] uppercase tracking-wider text-slate-400">Logged Entries</span>
-          <div id="logTotalEntries" class="text-base font-bold mono text-sky-400 mt-0.5">0</div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Logged Entries</span>
+          <div id="logTotalEntries" class="text-lg font-bold mono text-sky-400 mt-0.5">0</div>
         </div>
       </div>
 
@@ -178,18 +188,18 @@
         <table class="w-full text-left border-collapse min-w-[780px]">
           <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
             <tr class="text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="px-4 py-2.5">Timestamp</th>
-              <th class="px-4 py-2.5">Coin</th>
-              <th class="px-4 py-2.5">Predicted Signal</th>
-              <th class="px-4 py-2.5">Baseline Price</th>
-              <th class="px-4 py-2.5">Actual Price</th>
-              <th class="px-4 py-2.5">% Move</th>
-              <th class="px-4 py-2.5">Outcome</th>
+              <th class="px-5 py-3">Timestamp</th>
+              <th class="px-5 py-3">Coin</th>
+              <th class="px-5 py-3">Predicted Signal</th>
+              <th class="px-5 py-3">Baseline Price</th>
+              <th class="px-5 py-3">Actual Price</th>
+              <th class="px-5 py-3">% Move</th>
+              <th class="px-5 py-3">Outcome</th>
             </tr>
           </thead>
           <tbody id="logTableBody" class="divide-y divide-slate-800/60 text-xs">
             <tr>
-              <td colspan="7" class="px-4 py-8 text-center text-slate-400">
+              <td colspan="7" class="px-5 py-8 text-center text-slate-400">
                 Initializing outcome log…
               </td>
             </tr>
@@ -199,42 +209,42 @@
     </section>
 
     <!-- LIVE MARKET SCANNER TABLE (50 COINS) -->
-    <section class="glass rounded-xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section class="glass rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <h2 class="text-sm font-semibold text-white">Live Market Scanner</h2>
-          <span id="scanProgress" class="text-[10px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">0/50</span>
+          <h2 class="text-base font-semibold text-white">Live Market Scanner</h2>
+          <span id="scanProgress" class="text-xs mono px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">0/50</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <input id="searchInput" type="text" placeholder="Search coin (BTC, SOL, PEPE)…" class="bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-48 sm:w-56" />
-          <div class="flex flex-wrap items-center gap-1" id="tableFilterBar">
-            <button data-tfilter="ALL" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
-            <button data-tfilter="Spot Long" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
-            <button data-tfilter="Futures Long" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
-            <button data-tfilter="Futures Short" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
-            <button data-tfilter="STRONG" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Strong/Shift</button>
+          <input id="searchInput" type="text" placeholder="Search coin (BTC, SOL, PEPE)…" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-52 sm:w-60" />
+          <div class="flex flex-wrap items-center gap-1.5" id="tableFilterBar">
+            <button data-tfilter="ALL" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
+            <button data-tfilter="Spot Long" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
+            <button data-tfilter="Futures Long" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
+            <button data-tfilter="Futures Short" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+            <button data-tfilter="STRONG" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Strong/Shift</button>
           </div>
         </div>
       </div>
 
-      <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
-        <table class="w-full text-left border-collapse min-w-[920px]">
+      <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
+        <table class="w-full text-left border-collapse min-w-[960px]">
           <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
             <tr class="text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="px-4 py-2.5">Coin</th>
-              <th class="px-4 py-2.5">Live Price</th>
-              <th class="px-4 py-2.5">24h</th>
-              <th class="px-4 py-2.5">D / W / M / Y</th>
-              <th class="px-4 py-2.5">4h RSI &amp; Divergence</th>
-              <th class="px-4 py-2.5">MA State</th>
-              <th class="px-4 py-2.5">S/R (60d)</th>
-              <th class="px-4 py-2.5">Signal</th>
+              <th class="px-5 py-3">Coin</th>
+              <th class="px-5 py-3">Live Price</th>
+              <th class="px-5 py-3">24h</th>
+              <th class="px-5 py-3">D / W / M / Y</th>
+              <th class="px-5 py-3">4h RSI &amp; Div</th>
+              <th class="px-5 py-3">MA State</th>
+              <th class="px-5 py-3">S/R (60d)</th>
+              <th class="px-5 py-3">Signal</th>
             </tr>
           </thead>
           <tbody id="scannerBody" class="divide-y divide-slate-800/60 text-xs">
             <tr>
-              <td colspan="8" class="px-4 py-10 text-center text-slate-400">
+              <td colspan="8" class="px-5 py-10 text-center text-slate-400">
                 Fetching multi-timeframe candles for 50 coins…
               </td>
             </tr>
@@ -244,14 +254,14 @@
     </section>
 
     <!-- ACTIVE RECOMMENDATIONS CARD GRID (PAGINATED 12 PER PAGE) -->
-    <section class="space-y-3">
+    <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-sm font-semibold text-white">Active Recommendations (<span id="recCount">0</span>)</h2>
+        <h2 class="text-base font-semibold text-white">Active Recommendations (<span id="recCount">0</span>)</h2>
         <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
-          <button data-filter="ALL" class="filter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
-          <button data-filter="Spot Long" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
-          <button data-filter="Futures Long" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
-          <button data-filter="Futures Short" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+          <button data-filter="ALL" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
+          <button data-filter="Spot Long" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
+          <button data-filter="Futures Long" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
+          <button data-filter="Futures Short" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
         </div>
       </div>
       <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -261,33 +271,33 @@
 
   <!-- TRADE PLAN SLIDE-OUT DRAWER -->
   <div id="drawerOverlay" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
-  <aside id="signalDrawer" class="drawer closed fixed top-0 right-0 h-full w-full max-w-md z-50 bg-slate-950 border-l border-slate-800 p-5 overflow-y-auto">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <aside id="signalDrawer" class="drawer closed fixed top-0 right-0 h-full w-full max-w-md z-50 bg-slate-950 border-l border-slate-800 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
       <div>
-        <h3 id="drawerTitle" class="text-base font-bold text-white">BTC / USDT</h3>
-        <p id="drawerSub" class="text-xs text-slate-400">Loading…</p>
+        <h3 id="drawerTitle" class="text-lg font-bold text-white">BTC / USDT</h3>
+        <p id="drawerSub" class="text-xs text-slate-400 mt-0.5">Loading…</p>
       </div>
-      <button id="closeDrawerBtn" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      <button id="closeDrawerBtn" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
     </div>
-    <div id="drawerBody" class="mt-4 space-y-4 text-xs"></div>
+    <div id="drawerBody" class="mt-5 space-y-4 text-xs"></div>
   </aside>
 
   <!-- MORNING NOTE MODAL (TOP 10 HIGHEST-CONVICTION) -->
   <div id="noteModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-2xl w-full p-5 space-y-4 border border-slate-700 max-h-[85vh] overflow-y-auto">
+    <div class="glass rounded-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-700 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-sm font-bold text-white">Morning Note — Top 10 Highest-Conviction Setups</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Ranked by conviction score (0–110) across all 50 scanned coins.</p>
+          <h3 class="text-base font-bold text-white">Morning Note — Top 10 Highest-Conviction Setups</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Ranked by conviction score (0–110) across all 50 scanned coins.</p>
         </div>
-        <button id="closeNoteBtn" class="text-slate-400 hover:text-white text-base px-2 cursor-pointer">✕</button>
+        <button id="closeNoteBtn" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
       </div>
-      <div id="noteModalBody" class="space-y-2.5 text-xs"></div>
+      <div id="noteModalBody" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
     // 50 Unique Coins
@@ -327,10 +337,12 @@
     const LOG_STORAGE_KEY = "hourline_outcome_log_v1";
     const BIAS_RANK = { "Futures Short": 0, "Futures Long": 1, "Spot Long": 2 };
     const CARDS_PER_PAGE = 12;
+    const FLAT_BUFFER_PCT = 0.25; // ±0.25% counts as Flat to avoid noise
 
     let liveResults = [];
     let activeCardFilter = "ALL";
     let activeTableFilter = "ALL";
+    let activeScoreScope = "ALL"; // "ALL" or "TOP10"
     let searchQuery = "";
     let activeLogPeriod = "daily";
     let currentPage = 1;
@@ -347,7 +359,7 @@
     }
 
     function setBadge(text, colorClass) {
-      connBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${colorClass}"></span>${text}`;
+      connBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass}"></span>${text}`;
     }
 
     // Price formatting handling very small coins (PEPE, SHIB, etc.)
@@ -806,7 +818,7 @@
         : t === "Down"
         ? "bg-rose-500/15 text-rose-400"
         : "bg-slate-700/60 text-slate-300";
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${t[0]}</span>`;
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${cls}">${t[0]}</span>`;
     }
 
     function sigBadge(type) {
@@ -820,7 +832,7 @@
       const cls = c.nearSup
         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
         : "bg-amber-500/15 text-amber-300 border-amber-500/30";
-      return `<span class="inline-block mt-1 text-[9px] font-semibold px-1.5 py-0.5 rounded border ${cls}">${c.srNote}</span>`;
+      return `<span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded border ${cls}">${c.srNote}</span>`;
     }
 
     function renderOutcomeLog() {
@@ -836,30 +848,30 @@
         const diffPct = e.baselinePrice > 0 ? ((actualPrice - e.baselinePrice) / e.baselinePrice) * 100 : 0;
         moveSum += diffPct;
 
-        let outcomeHtml = '<span class="px-2 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/40">Flat</span>';
-        if (Math.abs(diffPct) < 0.05) {
+        let outcomeHtml = '<span class="px-2.5 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600/40">Flat</span>';
+        if (Math.abs(diffPct) < FLAT_BUFFER_PCT) {
           flat++;
         } else {
           const isRight = (e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0);
           if (isRight) {
             right++;
-            outcomeHtml = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Right</span>';
+            outcomeHtml = '<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Right</span>';
           } else {
             wrong++;
-            outcomeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">Wrong</span>';
+            outcomeHtml = '<span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">Wrong</span>';
           }
         }
 
         const moveCls = diffPct > 0 ? "text-emerald-400" : diffPct < 0 ? "text-rose-400" : "text-slate-400";
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="px-4 py-2 text-slate-300 whitespace-nowrap">${e.timestamp}</td>
-            <td class="px-4 py-2 font-semibold text-white">${e.sym}</td>
-            <td class="px-4 py-2"><span class="text-[10px] px-2 py-0.5 rounded border ${sigBadge(e.type)}">${e.type}</span></td>
-            <td class="px-4 py-2 mono text-slate-200">${fmtPrice(e.baselinePrice)}</td>
-            <td class="px-4 py-2 mono text-white">${fmtPrice(actualPrice)}</td>
-            <td class="px-4 py-2 mono ${moveCls}">${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%</td>
-            <td class="px-4 py-2 whitespace-nowrap">${outcomeHtml}</td>
+            <td class="px-5 py-2.5 text-slate-300 whitespace-nowrap">${e.timestamp}</td>
+            <td class="px-5 py-2.5 font-semibold text-white">${e.sym}</td>
+            <td class="px-5 py-2.5"><span class="text-[11px] px-2 py-0.5 rounded-md border ${sigBadge(e.type)}">${e.type}</span></td>
+            <td class="px-5 py-2.5 mono text-slate-200">${fmtPrice(e.baselinePrice)}</td>
+            <td class="px-5 py-2.5 mono text-white">${fmtPrice(actualPrice)}</td>
+            <td class="px-5 py-2.5 mono ${moveCls}">${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%</td>
+            <td class="px-5 py-2.5 whitespace-nowrap">${outcomeHtml}</td>
           </tr>
         `;
       }).join("");
@@ -874,8 +886,8 @@
       document.getElementById("logTotalEntries").textContent = entries.length;
       document.getElementById("logTableBody").innerHTML = rowsHtml || `
         <tr>
-          <td colspan="7" class="px-4 py-8 text-center text-slate-400">
-            No entries logged for <strong>${activeLogPeriod}</strong> yet. Click <strong>Log Current Snapshot</strong> above.
+          <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+            No entries logged for <strong>${activeLogPeriod}</strong> yet. Click <strong>Log Snapshot</strong> above.
           </td>
         </tr>`;
     }
@@ -885,34 +897,60 @@
 
       const baseline = loadBaseline();
       const shifts = [];
-      let right = 0, wrong = 0, flat = 0;
 
-      const chips = liveResults.map(r => {
+      // Determine Top 10 by conviction score for the scorecard scope toggle
+      const top10Set = new Set(
+        liveResults.slice().sort((a, b) => b.score - a.score).slice(0, 10).map(x => x.sym)
+      );
+      const scorecardItems = activeScoreScope === "TOP10"
+        ? liveResults.filter(r => top10Set.has(r.sym))
+        : liveResults;
+
+      // Always detect shifts across all 50 coins
+      liveResults.forEach(r => {
         const b = baseline?.coins?.[r.sym];
-        if (!b) return `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${r.sym} –</span>`;
-
-        if (BIAS_RANK[r.type] > BIAS_RANK[b.type] && (r.type === "Futures Long" || r.type === "Spot Long")) {
+        if (b && BIAS_RANK[r.type] > BIAS_RANK[b.type] && (r.type === "Futures Long" || r.type === "Spot Long")) {
           shifts.push({ ...r, prevType: b.type });
         }
+      });
+
+      let right = 0, wrong = 0, flat = 0;
+
+      const chips = scorecardItems.map(r => {
+        const b = baseline?.coins?.[r.sym];
+        if (!b) return `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-medium">${r.sym} –</span>`;
 
         const diffPct = b.price > 0 ? ((r.price - b.price) / b.price) * 100 : 0;
-        if (Math.abs(diffPct) < 0.05) {
+        if (Math.abs(diffPct) < FLAT_BUFFER_PCT) {
           flat++;
-          return `<span class="px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/40">${r.sym} –</span>`;
+          return `<span class="px-2 py-1 rounded-lg bg-slate-800/70 text-slate-300 border border-slate-700/80 font-medium">${r.sym} –</span>`;
         }
         const isCorrect = (b.type === "Futures Short" && diffPct < 0) || (b.type !== "Futures Short" && diffPct > 0);
         if (isCorrect) {
           right++;
-          return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${r.sym} ✓</span>`;
+          return `<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">${r.sym} ✓</span>`;
         } else {
           wrong++;
-          return `<span class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20">${r.sym} ✗</span>`;
+          return `<span class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-medium">${r.sym} ✗</span>`;
         }
       });
 
-      document.getElementById("scoreCircle").textContent = `${right}/${liveResults.length}`;
+      const decided = right + wrong;
+      const winRateNum = decided > 0 ? (right / decided) * 100 : null;
+      const circleEl = document.getElementById("scoreCircle");
+      circleEl.textContent = winRateNum !== null ? `${winRateNum.toFixed(0)}%` : "—";
+      circleEl.className = "w-16 h-16 shrink-0 rounded-2xl border flex items-center justify-center font-bold text-lg mono " + (
+        winRateNum === null
+          ? "bg-slate-800/90 border-slate-700 text-white"
+          : winRateNum >= 55
+          ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+          : winRateNum >= 45
+          ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
+          : "bg-rose-500/15 border-rose-500/40 text-rose-300"
+      );
+
       document.getElementById("scoreSummary").textContent = baseline
-        ? `${right} Right • ${wrong} Wrong • ${flat} Flat vs. baseline (${baseline.savedAt})`
+        ? `${right} Right • ${wrong} Wrong • ${flat} Flat vs. ${baseline.savedAt}`
         : "Save a morning baseline to track Right / Wrong / Flat performance.";
       document.getElementById("scoreChips").innerHTML = chips.join("");
 
@@ -945,24 +983,24 @@
             const chgCls = c.chg >= 0 ? "text-emerald-400" : "text-rose-400";
             return `
               <tr onclick="openDrawer('${c.sym}')" class="hover:bg-slate-800/50 transition cursor-pointer">
-                <td class="px-4 py-2.5 font-semibold text-white whitespace-nowrap">${c.sym} <span class="text-slate-400 font-normal">${c.name}</span></td>
-                <td class="px-4 py-2.5 mono text-white">${fmtPrice(c.price)}</td>
-                <td class="px-4 py-2.5 mono ${chgCls}">${c.chg >= 0 ? "+" : ""}${c.chg.toFixed(2)}%</td>
-                <td class="px-4 py-2.5"><div class="flex items-center gap-1">${c.trends.map(trendBadge).join("")}</div></td>
-                <td class="px-4 py-2.5 text-slate-300 whitespace-nowrap"><span class="mono">${c.rsi}</span> <span class="text-slate-500">(${c.div})</span></td>
-                <td class="px-4 py-2.5 text-slate-300 whitespace-nowrap">${c.ma}</td>
-                <td class="px-4 py-2.5 whitespace-nowrap">
-                  <div class="mono text-[10px] text-slate-300">S: $${c.support}</div>
-                  <div class="mono text-[10px] text-slate-400">R: $${c.resistance}</div>
+                <td class="px-5 py-3 font-semibold text-white whitespace-nowrap">${c.sym} <span class="text-slate-400 font-normal">${c.name}</span></td>
+                <td class="px-5 py-3 mono text-white font-medium">${fmtPrice(c.price)}</td>
+                <td class="px-5 py-3 mono font-medium ${chgCls}">${c.chg >= 0 ? "+" : ""}${c.chg.toFixed(2)}%</td>
+                <td class="px-5 py-3"><div class="flex items-center gap-1">${c.trends.map(trendBadge).join("")}</div></td>
+                <td class="px-5 py-3 text-slate-300 whitespace-nowrap"><span class="mono font-medium">${c.rsi}</span> <span class="text-slate-500">(${c.div})</span></td>
+                <td class="px-5 py-3 text-slate-300 whitespace-nowrap">${c.ma}</td>
+                <td class="px-5 py-3 whitespace-nowrap">
+                  <div class="mono text-[11px] text-slate-300">S: $${c.support}</div>
+                  <div class="mono text-[11px] text-slate-400">R: $${c.resistance}</div>
                   ${srBadge(c)}
                 </td>
-                <td class="px-4 py-2.5 whitespace-nowrap">
-                  <span class="text-[11px] font-medium px-2 py-0.5 rounded border ${sigBadge(c.type)}">${c.type}</span>
-                  ${shiftSet.has(c.sym) ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">SHIFT</span>' : ""}
+                <td class="px-5 py-3 whitespace-nowrap">
+                  <span class="text-xs font-medium px-2.5 py-1 rounded-lg border ${sigBadge(c.type)}">${c.type}</span>
+                  ${shiftSet.has(c.sym) ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">SHIFT</span>' : ""}
                 </td>
               </tr>`;
           }).join("")
-        : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No coins match your search or filter.</td></tr>`;
+        : `<tr><td colspan="8" class="px-5 py-8 text-center text-slate-400">No coins match your search or filter.</td></tr>`;
 
       // Active Recommendations Cards (Paginated 12 per page)
       const filteredCards = activeCardFilter === "ALL" ? liveResults : liveResults.filter(c => c.type === activeCardFilter);
@@ -973,23 +1011,23 @@
       const pageCards = filteredCards.slice(startIdx, startIdx + CARDS_PER_PAGE);
 
       document.getElementById("cardsGrid").innerHTML = pageCards.map(c => `
-        <div onclick="openDrawer('${c.sym}')" class="glass rounded-xl p-4 hover:border-slate-600 transition cursor-pointer space-y-3">
-          <div class="flex items-center justify-between">
+        <div onclick="openDrawer('${c.sym}')" class="glass rounded-2xl p-5 hover:border-slate-600 transition cursor-pointer space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-sm font-bold text-white">${c.sym}/USDT</span>
+              <span class="text-base font-bold text-white">${c.sym}/USDT</span>
               <span class="ml-2 mono text-xs text-slate-300">${fmtPrice(c.price)}</span>
             </div>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${sigBadge(c.type)}">${c.type}</span>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${sigBadge(c.type)}">${c.type}</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-900/70 rounded-lg p-2.5 border border-slate-800/80">
-            <div><span class="text-slate-400">Entry</span><div class="mono text-white font-medium">${c.entry}</div></div>
-            <div><span class="text-slate-400">Invalidation (SL)</span><div class="mono text-rose-400 font-medium">${c.inv}</div></div>
-            <div><span class="text-slate-400">Target 1</span><div class="mono text-emerald-400 font-medium">${c.t1}</div></div>
-            <div><span class="text-slate-400">Target 2</span><div class="mono text-emerald-300 font-medium">${c.t2}</div></div>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-900/70 rounded-xl p-3 border border-slate-800/80">
+            <div><span class="text-slate-400 text-[11px]">Entry</span><div class="mono text-white font-medium mt-0.5">${c.entry}</div></div>
+            <div><span class="text-slate-400 text-[11px]">Stop-Loss (SL)</span><div class="mono text-rose-400 font-medium mt-0.5">${c.inv}</div></div>
+            <div><span class="text-slate-400 text-[11px]">Target 1</span><div class="mono text-emerald-400 font-medium mt-0.5">${c.t1}</div></div>
+            <div><span class="text-slate-400 text-[11px]">Target 2</span><div class="mono text-emerald-300 font-medium mt-0.5">${c.t2}</div></div>
           </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <div class="flex items-center justify-between text-xs text-slate-400">
             <span>Trend: ${c.trends.join("/")} • RSI ${c.rsi}</span>
-            <span class="mono text-sky-400">Score ${c.score}</span>
+            <span class="mono text-sky-400 font-medium">Score ${c.score}</span>
           </div>
         </div>
       `).join("");
@@ -1001,7 +1039,7 @@
           const active = p === currentPage
             ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
             : "bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white";
-          return `<button onclick="goPage(${p})" class="text-xs px-3 py-1 rounded-lg border cursor-pointer ${active}">${p}</button>`;
+          return `<button onclick="goPage(${p})" class="text-xs px-3.5 py-1.5 rounded-lg border cursor-pointer ${active}">${p}</button>`;
         }).join("");
       } else {
         pagBar.innerHTML = "";
@@ -1010,24 +1048,24 @@
       // Morning Note Modal: Top 10 highest-conviction setups
       const top10 = liveResults.slice().sort((a, b) => b.score - a.score).slice(0, 10);
       document.getElementById("noteModalBody").innerHTML = top10.map((r, i) => `
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="mono text-slate-500 font-semibold">#${i + 1}</span>
-              <span class="font-bold text-white">${r.sym}</span>
+              <span class="font-bold text-white text-sm">${r.sym}</span>
               <span class="mono text-slate-300">${fmtPrice(r.price)}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded border ${sigBadge(r.type)}">${r.type}</span>
-              <span class="mono text-[10px] text-sky-400">Score ${r.score}</span>
-              ${r.srNote ? `<span class="text-[9px] px-1.5 py-0.5 rounded border ${r.nearSup ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border-amber-500/30"}">${r.srNote}</span>` : ""}
+              <span class="text-[11px] px-2 py-0.5 rounded-md border ${sigBadge(r.type)}">${r.type}</span>
+              <span class="mono text-[11px] text-sky-400 font-medium">Score ${r.score}</span>
+              ${r.srNote ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${r.nearSup ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border-amber-500/30"}">${r.srNote}</span>` : ""}
             </div>
-            <div class="text-[11px] text-slate-400 mt-1">
+            <div class="text-xs text-slate-400 mt-1.5">
               Trend: ${r.trends.join("/")} • RSI ${r.rsi} (${r.div}) • ${r.ma}
             </div>
-            <div class="text-[11px] text-slate-300 mt-0.5 mono">
+            <div class="text-xs text-slate-300 mt-1 mono">
               S/R (60d): Sup $${r.support} | Res $${r.resistance}
             </div>
           </div>
-          <div class="mono text-[10px] text-slate-300 shrink-0">
+          <div class="mono text-[11px] text-slate-300 shrink-0 space-y-0.5">
             <div>E: ${r.entry}</div>
             <div><span class="text-emerald-400">T1 ${r.t1}</span> • <span class="text-emerald-300">T2 ${r.t2}</span> • <span class="text-rose-400">SL ${r.inv}</span></div>
           </div>
@@ -1048,26 +1086,26 @@
       document.getElementById("drawerTitle").textContent = `${c.sym} / USDT (${fmtPrice(c.price)})`;
       document.getElementById("drawerSub").textContent = `${c.type} • R/R ~${c.rr} • Conviction ${c.score}/110`;
       document.getElementById("drawerBody").innerHTML = `
-        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-2">
+        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
           <div class="flex justify-between"><span class="text-slate-400">Entry Zone</span><span class="mono text-white font-semibold">${c.entry}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Target 1</span><span class="mono text-emerald-400 font-semibold">${c.t1}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Target 2</span><span class="mono text-emerald-300 font-semibold">${c.t2}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Invalidation (SL)</span><span class="mono text-rose-400 font-semibold">${c.inv}</span></div>
-          <div class="flex justify-between pt-1 border-t border-slate-800"><span class="text-slate-400">Risk / Reward</span><span class="mono text-sky-400 font-semibold">${c.rr}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Stop-Loss (SL)</span><span class="mono text-rose-400 font-semibold">${c.inv}</span></div>
+          <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-slate-400">Risk / Reward</span><span class="mono text-sky-400 font-semibold">${c.rr}</span></div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
           <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Key Levels (60d Swing Pivots)</div>
           <div class="flex justify-between"><span class="text-slate-400">Support</span><span class="mono text-emerald-400 font-semibold">$${c.support}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Resistance</span><span class="mono text-amber-300 font-semibold">$${c.resistance}</span></div>
-          ${c.srNote ? `<div class="pt-1 border-t border-slate-800 text-[11px] font-semibold ${c.nearSup ? "text-emerald-400" : "text-amber-300"}">Proximity Alert: ${c.srNote}</div>` : ""}
+          ${c.srNote ? `<div class="pt-1.5 border-t border-slate-800 text-xs font-semibold ${c.nearSup ? "text-emerald-400" : "text-amber-300"}">Proximity Alert: ${c.srNote}</div>` : ""}
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
           <div class="flex justify-between"><span class="text-slate-400">D / W / M / Y Trend</span><span class="text-white font-medium">${c.trends.join(" / ")}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">4h RSI (14)</span><span class="mono text-white">${c.rsi}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Divergence</span><span class="text-white">${c.div}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">MA State</span><span class="text-white">${c.ma}</span></div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
           <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Daily EMAs</div>
           <div class="flex justify-between"><span class="text-slate-400">EMA 20</span><span class="mono text-white">$${c.e20}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">EMA 50</span><span class="mono text-white">$${c.e50}</span></div>
@@ -1094,13 +1132,24 @@
       document.getElementById("noteModal").classList.remove("flex");
     };
 
+    document.querySelectorAll(".scope-tab").forEach(btn => {
+      btn.onclick = () => {
+        activeScoreScope = btn.dataset.scope;
+        document.querySelectorAll(".scope-tab").forEach(b => {
+          b.className = "scope-tab text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer";
+        });
+        btn.className = "scope-tab text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderAll();
+      };
+    });
+
     document.querySelectorAll(".log-tab").forEach(btn => {
       btn.onclick = () => {
         activeLogPeriod = btn.dataset.period;
         document.querySelectorAll(".log-tab").forEach(b => {
-          b.className = "log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer";
+          b.className = "log-tab text-xs font-medium px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent cursor-pointer";
         });
-        btn.className = "log-tab text-[11px] font-medium px-3 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        btn.className = "log-tab text-xs font-medium px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
         renderOutcomeLog();
       };
     });
@@ -1130,7 +1179,7 @@
       const rows = entries.map(e => {
         const actual = priceMap[e.sym] !== undefined ? priceMap[e.sym] : e.baselinePrice;
         const diffPct = e.baselinePrice > 0 ? ((actual - e.baselinePrice) / e.baselinePrice) * 100 : 0;
-        const outcome = Math.abs(diffPct) < 0.05 ? "Flat" : ((e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0) ? "Right" : "Wrong");
+        const outcome = Math.abs(diffPct) < FLAT_BUFFER_PCT ? "Flat" : ((e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0) ? "Right" : "Wrong");
         return [`"${e.timestamp}"`, e.sym, e.type, e.baselinePrice, actual, diffPct.toFixed(2) + "%", outcome].join(",");
       });
       const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
@@ -1152,9 +1201,9 @@
       btn.onclick = () => {
         activeTableFilter = btn.dataset.tfilter;
         document.querySelectorAll(".tfilter-btn").forEach(b => {
-          b.className = "tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+          b.className = "tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
         });
-        btn.className = "tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        btn.className = "tfilter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
         renderAll();
       };
     });
@@ -1164,9 +1213,9 @@
         activeCardFilter = btn.dataset.filter;
         currentPage = 1;
         document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+          b.className = "filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
         });
-        btn.className = "filter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        btn.className = "filter-btn text-xs px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
         renderAll();
       };
     });
