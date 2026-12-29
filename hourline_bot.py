@@ -398,13 +398,14 @@ def main():
     state = load_state()
 
     if MODE == "morning":
-        # Save baseline for ALL 50 coins
+        # Save baseline for ALL 50 coins (including morning_price for cross-device sync)
         state = {
             "date": today_str,
             "coins": {
                 r["sym"]: {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
+                    "morning_price": r["price"],
                 }
                 for r in results
             },
@@ -462,6 +463,7 @@ def main():
             prev_info = coins_state.get(sym, {})
             morning_type = prev_info.get("morning_type")
             last_alerted = prev_info.get("last_alerted_type")
+            morning_price = prev_info.get("morning_price")
 
             if morning_type:
                 prev_rank = BIAS_RANK.get(last_alerted or morning_type, 0)
@@ -471,12 +473,21 @@ def main():
                     coins_state[sym] = {
                         "morning_type": morning_type,
                         "last_alerted_type": r["type"],
+                        "morning_price": morning_price if morning_price is not None else r["price"],
+                    }
+                    state_changed = True
+                elif morning_price is None:
+                    coins_state[sym] = {
+                        "morning_type": morning_type,
+                        "last_alerted_type": last_alerted or morning_type,
+                        "morning_price": r["price"],
                     }
                     state_changed = True
             else:
                 coins_state[sym] = {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
+                    "morning_price": r["price"],
                 }
                 state_changed = True
 
