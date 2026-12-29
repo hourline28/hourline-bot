@@ -20,6 +20,8 @@ DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "hourly"  # "morning" or "hourly"
 STATE_FILE = "state.json"
+HISTORY_FILE = "daily_history.json"
+FLAT_BUFFER_PCT = 0.25
 
 BIAS_RANK = {
     "Futures Short": 0,
@@ -28,7 +30,7 @@ BIAS_RANK = {
 }
 
 
-# ---------------- STATE MEMORY ----------------
+# ---------------- STATE & HISTORY MEMORY ----------------
 def load_state():
     if not os.path.exists(STATE_FILE):
         return {"date": "", "last_updated": "", "coins": {}}
@@ -42,6 +44,64 @@ def load_state():
 def save_state(state):
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
+
+
+def load_history():
+    if not os.path.exists(HISTORY_FILE):
+        return []
+    try:
+        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_history(history):
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
+
+
+def record_end_of_day_result(prev_state, today_results):
+    """Grades yesterday's predictions against today's morning prices."""
+    prev_date = prev_state.get("date")
+    prev_coins = prev_state.get("coins", {})
+    if not prev_date or not prev_coins:
+        return
+
+    today_price_map = {r["sym"]: r["price"] for r in today_results}
+    right = wrong = flat = 0
+
+    for sym, info in prev_coins.items():
+        m_price = info.get("morning_price")
+        m_type = info.get("morning_type")
+        end_price = today_price_map.get(sym, info.get("current_price"))
+        if not m_price or not end_price or not m_type:
+            continue
+
+        diff_pct = ((end_price - m_price) / m_price) * 100.0
+        if abs(diff_pct) < FLAT_BUFFER_PCT:
+            flat += 1
+        elif (m_type == "Futures Short" and diff_pct < 0) or (m_type != "Futures Short" and diff_pct > 0):
+            right += 1
+        else:
+            wrong += 1
+
+    decided = right + wrong
+    win_rate = round((right / decided) * 100.0, 1) if decided > 0 else None
+
+    history = load_history()
+    # Prevent duplicate entry for the same date
+    history = [h for h in history if h.get("date") != prev_date]
+    history.insert(0, {
+        "date": prev_date,
+        "right": right,
+        "wrong": wrong,
+        "flat": flat,
+        "total": right + wrong + flat,
+        "win_rate": win_rate,
+    })
+    save_history(history[:365])  # Keep up to 1 full year of daily grades
 
 
 # ---------------- SILENT MULTI-EXCHANGE DATA FETCHING ----------------
@@ -399,6 +459,9 @@ def main():
     state = load_state()
 
     if MODE == "morning":
+        # Grade yesterday's predictions into daily_history.json before resetting state.json
+        record_end_of_day_result(state, results)
+
         # Save baseline for ALL 50 coins (including morning_price & current_price for cross-device sync)
         state = {
             "date": today_str,
