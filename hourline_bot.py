@@ -33,12 +33,12 @@ BIAS_RANK = {
 # ---------------- STATE & HISTORY MEMORY ----------------
 def load_state():
     if not os.path.exists(STATE_FILE):
-        return {"date": "", "last_updated": "", "coins": {}}
+        return {"date": "", "last_updated": "", "top10_syms": [], "coins": {}}
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"date": "", "last_updated": "", "coins": {}}
+        return {"date": "", "last_updated": "", "top10_syms": [], "coins": {}}
 
 
 def save_state(state):
@@ -63,32 +63,46 @@ def save_history(history):
 
 
 def record_end_of_day_result(prev_state, today_results):
-    """Grades yesterday's predictions against today's morning prices."""
+    """Grades yesterday's predictions (All 50 and Top 10 Only) against today's morning prices."""
     prev_date = prev_state.get("date")
     prev_coins = prev_state.get("coins", {})
+    top10_set = set(prev_state.get("top10_syms", []))
     if not prev_date or not prev_coins:
         return
 
     today_price_map = {r["sym"]: r["price"] for r in today_results}
     right = wrong = flat = 0
+    t10_right = t10_wrong = t10_flat = 0
 
     for sym, info in prev_coins.items():
         m_price = info.get("morning_price")
         m_type = info.get("morning_type")
         end_price = today_price_map.get(sym, info.get("current_price"))
-        if not m_price or not end_price or not m_type:
+        if not m_price or not end_price or not m_type or m_type == "Wait / No Setup":
             continue
 
         diff_pct = ((end_price - m_price) / m_price) * 100.0
-        if abs(diff_pct) < FLAT_BUFFER_PCT:
+        is_flat = abs(diff_pct) < FLAT_BUFFER_PCT
+        is_right = (m_type == "Futures Short" and diff_pct < 0) or (m_type != "Futures Short" and diff_pct > 0)
+
+        if is_flat:
             flat += 1
-        elif (m_type == "Futures Short" and diff_pct < 0) or (m_type != "Futures Short" and diff_pct > 0):
+            if sym in top10_set:
+                t10_flat += 1
+        elif is_right:
             right += 1
+            if sym in top10_set:
+                t10_right += 1
         else:
             wrong += 1
+            if sym in top10_set:
+                t10_wrong += 1
 
     decided = right + wrong
     win_rate = round((right / decided) * 100.0, 1) if decided > 0 else None
+
+    t10_decided = t10_right + t10_wrong
+    t10_win_rate = round((t10_right / t10_decided) * 100.0, 1) if t10_decided > 0 else None
 
     history = load_history()
     # Prevent duplicate entry for the same date
@@ -100,6 +114,10 @@ def record_end_of_day_result(prev_state, today_results):
         "flat": flat,
         "total": right + wrong + flat,
         "win_rate": win_rate,
+        "top10_right": t10_right,
+        "top10_wrong": t10_wrong,
+        "top10_flat": t10_flat,
+        "top10_win_rate": t10_win_rate,
     })
     save_history(history[:365])  # Keep up to 1 full year of daily grades
 
@@ -462,16 +480,21 @@ def main():
         # Grade yesterday's predictions into daily_history.json before resetting state.json
         record_end_of_day_result(state, results)
 
-        # Save baseline for ALL 50 coins (including morning_price & current_price for cross-device sync)
+        # Identify Top 10 highest-conviction symbols across all 50 coins for separate grading
+        top10_all = sorted(results, key=lambda x: x["score"], reverse=True)[:10]
+
+        # Save baseline for ALL 50 coins (including morning_price, current_price & top10_syms)
         state = {
             "date": today_str,
             "last_updated": now_label,
+            "top10_syms": [r["sym"] for r in top10_all],
             "coins": {
                 r["sym"]: {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
                     "morning_price": r["price"],
                     "current_price": r["price"],
+                    "score": r["score"],
                 }
                 for r in results
             },
@@ -529,6 +552,7 @@ def main():
             morning_type = prev_info.get("morning_type")
             last_alerted = prev_info.get("last_alerted_type")
             morning_price = prev_info.get("morning_price")
+            prev_score = prev_info.get("score")
 
             if morning_type:
                 prev_rank = BIAS_RANK.get(last_alerted or morning_type, 0)
@@ -544,6 +568,7 @@ def main():
                     "last_alerted_type": new_last_alerted,
                     "morning_price": morning_price if morning_price is not None else r["price"],
                     "current_price": r["price"],
+                    "score": prev_score if prev_score is not None else r["score"],
                 }
             else:
                 coins_state[sym] = {
@@ -551,6 +576,7 @@ def main():
                     "last_alerted_type": r["type"],
                     "morning_price": r["price"],
                     "current_price": r["price"],
+                    "score": r["score"],
                 }
 
         state["last_updated"] = now_label
