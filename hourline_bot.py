@@ -31,12 +31,12 @@ BIAS_RANK = {
 # ---------------- STATE MEMORY ----------------
 def load_state():
     if not os.path.exists(STATE_FILE):
-        return {"date": "", "coins": {}}
+        return {"date": "", "last_updated": "", "coins": {}}
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"date": "", "coins": {}}
+        return {"date": "", "last_updated": "", "coins": {}}
 
 
 def save_state(state):
@@ -382,6 +382,7 @@ def notify(text: str):
 def main():
     pt_now = datetime.now(timezone(timedelta(hours=-8)))
     today_str = pt_now.strftime("%Y-%m-%d")
+    now_label = pt_now.strftime("%Y-%m-%d %I:%M %p PT")
 
     results = []
     for sym in COINS:
@@ -398,14 +399,16 @@ def main():
     state = load_state()
 
     if MODE == "morning":
-        # Save baseline for ALL 50 coins (including morning_price for cross-device sync)
+        # Save baseline for ALL 50 coins (including morning_price & current_price for cross-device sync)
         state = {
             "date": today_str,
+            "last_updated": now_label,
             "coins": {
                 r["sym"]: {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
                     "morning_price": r["price"],
+                    "current_price": r["price"],
                 }
                 for r in results
             },
@@ -455,7 +458,6 @@ def main():
         notify("\n".join(lines_conv))
     else:
         bullish_shifts = []
-        state_changed = False
         coins_state = state.get("coins", {})
 
         for r in results:
@@ -470,30 +472,27 @@ def main():
                 curr_rank = BIAS_RANK.get(r["type"], 0)
                 if curr_rank > prev_rank and r["type"] in ("Futures Long", "Spot Long"):
                     bullish_shifts.append((r, morning_type))
-                    coins_state[sym] = {
-                        "morning_type": morning_type,
-                        "last_alerted_type": r["type"],
-                        "morning_price": morning_price if morning_price is not None else r["price"],
-                    }
-                    state_changed = True
-                elif morning_price is None:
-                    coins_state[sym] = {
-                        "morning_type": morning_type,
-                        "last_alerted_type": last_alerted or morning_type,
-                        "morning_price": r["price"],
-                    }
-                    state_changed = True
+                    new_last_alerted = r["type"]
+                else:
+                    new_last_alerted = last_alerted or morning_type
+
+                coins_state[sym] = {
+                    "morning_type": morning_type,
+                    "last_alerted_type": new_last_alerted,
+                    "morning_price": morning_price if morning_price is not None else r["price"],
+                    "current_price": r["price"],
+                }
             else:
                 coins_state[sym] = {
                     "morning_type": r["type"],
                     "last_alerted_type": r["type"],
                     "morning_price": r["price"],
+                    "current_price": r["price"],
                 }
-                state_changed = True
 
-        if state_changed:
-            state["coins"] = coins_state
-            save_state(state)
+        state["last_updated"] = now_label
+        state["coins"] = coins_state
+        save_state(state)
 
         strong = [r for r in results if r["strong"]]
         at_levels = [r for r in results if r["near_level"]]
