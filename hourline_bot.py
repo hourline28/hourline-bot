@@ -24,6 +24,7 @@ HISTORY_FILE = "daily_history.json"
 FLAT_BUFFER_PCT = 0.25
 
 BIAS_RANK = {
+    "Wait / No Setup": -1,
     "Futures Short": 0,
     "Futures Long": 1,
     "Spot Long": 2,
@@ -406,6 +407,12 @@ def analyze_coin(sym: str):
     if is_strong:
         score += 15
     score += min(abs(chg_24h), 10.0)
+
+    # Neutral filter: keep choppy, low-conviction coins out of trade signals
+    if score < 45 and not is_strong:
+        sig_type = "Wait / No Setup"
+        entry = "—"
+        t1 = t2 = inv = "—"
 
     return {
         "sym": sym,
