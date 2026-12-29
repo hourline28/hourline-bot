@@ -1187,8 +1187,8 @@
 
         for (const [sym, info] of Object.entries(botState.coins)) {
           if (info && info.morning_type) {
-            const existingPrice = local.coins[sym]?.price || 0;
-            local.coins[sym] = { type: info.morning_type, price: existingPrice };
+            const syncedPrice = Number(info.morning_price) || local.coins[sym]?.price || 0;
+            local.coins[sym] = { type: info.morning_type, price: syncedPrice };
           }
         }
 
