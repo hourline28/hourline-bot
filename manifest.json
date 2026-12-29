@@ -1,0 +1,15 @@
+{
+  "name": "Hourline — Crypto Market Reader",
+  "short_name": "Hourline",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "https://hourline28.github.io/hourline-bot/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
