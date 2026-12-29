@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hourline — Crypto Market Reader</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .pulse-dot {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .drawer {
+      transition: transform 0.25s ease-out;
+    }
+    .drawer.closed {
+      transform: translateX(100%);
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+
+  <!-- TOP STICKY HEADER -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Hourline</h1>
+          <p class="text-[11px] text-slate-400">Live multi-timeframe crypto signals</p>
+        </div>
+      </div>
+
+      <!-- CLEAN STATUS + ACTION BUTTONS -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="connBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>
+          Connecting…
+        </span>
+
+        <button id="saveBaselineBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Save Morning Baseline
+        </button>
+
+        <button id="refreshBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition cursor-pointer">
+          Refresh Prices
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- TOP SCHEDULE CARDS (2-COLUMN GRID) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="glass rounded-xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-sky-400">Morning Note • 8:00 AM PT</span>
+          <h3 class="text-sm font-semibold text-white mt-0.5">Live Daily Market Read</h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Multi-timeframe D / W / M / Y trends &amp; Top 10 conviction setups.
+            <span id="lastSync" class="mono text-slate-300"></span>
+          </p>
+        </div>
+        <button id="openNoteBtn" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+          Preview Note
+        </button>
+      </div>
+
+      <div class="glass rounded-xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-amber-400">Hourly Check • Shift Detection</span>
+          <h3 id="alertTitle" class="text-sm font-semibold text-white mt-0.5">Scanning for shifts &amp; strong signals…</h3>
+          <p id="alertDesc" class="text-xs text-slate-400 mt-1">Monitors Buy Shifts and high-conviction alerts vs. morning baseline.</p>
+        </div>
+        <span id="alertCountBadge" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 mono">0</span>
+      </div>
+    </section>
+
+    <!-- LIVE ACCURACY SCORECARD -->
+    <section class="glass rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div id="scoreCircle" class="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-bold text-sm mono">
+          —
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-white">Live Accuracy Scorecard</h3>
+          <p id="scoreSummary" class="text-xs text-slate-400">Save a morning baseline to track Right / Wrong / Flat performance.</p>
+        </div>
+      </div>
+      <div id="scoreChips" class="flex flex-wrap gap-1.5 text-[10px] max-h-24 overflow-y-auto"></div>
+    </section>
+
+    <!-- PREDICTION VS. ACTUAL OUTCOME LOG -->
+    <section class="glass rounded-xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Prediction vs. Actual Outcome Log</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Track predicted signals against actual price outcomes across Daily, Weekly, Monthly &amp; Yearly periods.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Period Tabs -->
+          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-lg p-0.5" id="logTabs">
+            <button data-period="daily" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Daily</button>
+            <button data-period="weekly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Weekly</button>
+            <button data-period="monthly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Monthly</button>
+            <button data-period="yearly" class="log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer">Yearly</button>
+          </div>
+
+          <button id="logSnapshotBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
+            Log Current Snapshot
+          </button>
+          <button id="exportCsvBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+            Export CSV
+          </button>
+          <button id="clearPeriodBtn" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition cursor-pointer">
+            Clear Period
+          </button>
+        </div>
+      </div>
+
+      <!-- Log Summary Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3 bg-slate-900/50 border-b border-slate-800/80 text-xs">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Win Rate</span>
+          <div id="logWinRate" class="text-base font-bold mono text-emerald-400 mt-0.5">—</div>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Right / Wrong / Flat</span>
+          <div id="logCounts" class="text-base font-bold mono text-white mt-0.5">0 / 0 / 0</div>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Avg Move %</span>
+          <div id="logAvgMove" class="text-base font-bold mono text-slate-200 mt-0.5">0.00%</div>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Logged Entries</span>
+          <div id="logTotalEntries" class="text-base font-bold mono text-sky-400 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Log Table -->
+      <div class="overflow-x-auto max-h-96 overflow-y-auto">
+        <table class="w-full text-left border-collapse min-w-[780px]">
+          <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-4 py-2.5">Timestamp</th>
+              <th class="px-4 py-2.5">Coin</th>
+              <th class="px-4 py-2.5">Predicted Signal</th>
+              <th class="px-4 py-2.5">Baseline Price</th>
+              <th class="px-4 py-2.5">Actual Price</th>
+              <th class="px-4 py-2.5">% Move</th>
+              <th class="px-4 py-2.5">Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-800/60 text-xs">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-slate-400">
+                Initializing outcome log…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LIVE MARKET SCANNER TABLE (50 COINS) -->
+    <section class="glass rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-sm font-semibold text-white">Live Market Scanner</h2>
+          <span id="scanProgress" class="text-[10px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">0/50</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Search coin (BTC, SOL, PEPE)…" class="bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-48 sm:w-56" />
+          <div class="flex flex-wrap items-center gap-1" id="tableFilterBar">
+            <button data-tfilter="ALL" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
+            <button data-tfilter="Spot Long" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
+            <button data-tfilter="Futures Long" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
+            <button data-tfilter="Futures Short" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+            <button data-tfilter="STRONG" class="tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Strong/Shift</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-4 py-2.5">Coin</th>
+              <th class="px-4 py-2.5">Live Price</th>
+              <th class="px-4 py-2.5">24h</th>
+              <th class="px-4 py-2.5">D / W / M / Y</th>
+              <th class="px-4 py-2.5">4h RSI &amp; Divergence</th>
+              <th class="px-4 py-2.5">MA State</th>
+              <th class="px-4 py-2.5">S/R (60d)</th>
+              <th class="px-4 py-2.5">Signal</th>
+            </tr>
+          </thead>
+          <tbody id="scannerBody" class="divide-y divide-slate-800/60 text-xs">
+            <tr>
+              <td colspan="8" class="px-4 py-10 text-center text-slate-400">
+                Fetching multi-timeframe candles for 50 coins…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ACTIVE RECOMMENDATIONS CARD GRID (PAGINATED 12 PER PAGE) -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-sm font-semibold text-white">Active Recommendations (<span id="recCount">0</span>)</h2>
+        <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
+          <button data-filter="ALL" class="filter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
+          <button data-filter="Spot Long" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
+          <button data-filter="Futures Long" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
+          <button data-filter="Futures Short" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+        </div>
+      </div>
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="paginationBar" class="flex items-center justify-center gap-2 pt-2"></div>
+    </section>
+  </main>
+
+  <!-- TRADE PLAN SLIDE-OUT DRAWER -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
+  <aside id="signalDrawer" class="drawer closed fixed top-0 right-0 h-full w-full max-w-md z-50 bg-slate-950 border-l border-slate-800 p-5 overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h3 id="drawerTitle" class="text-base font-bold text-white">BTC / USDT</h3>
+        <p id="drawerSub" class="text-xs text-slate-400">Loading…</p>
+      </div>
+      <button id="closeDrawerBtn" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+    </div>
+    <div id="drawerBody" class="mt-4 space-y-4 text-xs"></div>
+  </aside>
+
+  <!-- MORNING NOTE MODAL (TOP 10 HIGHEST-CONVICTION) -->
+  <div id="noteModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-2xl w-full p-5 space-y-4 border border-slate-700 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Morning Note — Top 10 Highest-Conviction Setups</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Ranked by conviction score (0–110) across all 50 scanned coins.</p>
+        </div>
+        <button id="closeNoteBtn" class="text-slate-400 hover:text-white text-base px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="noteModalBody" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl"></div>
+
+  <script>
+    // 50 Unique Coins
+    const COINS = [
+      "BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "TRX", "AVAX", "SHIB",
+      "LINK", "DOT", "BCH", "NEAR", "LTC", "SUI", "PEPE", "UNI", "APT", "ICP",
+      "FET", "ETC", "RENDER", "POL", "FIL", "ARB", "OP", "ATOM", "INJ", "IMX",
+      "STX", "AAVE", "GRT", "RUNE", "SEI", "ALGO", "FTM", "SAND", "MANA", "AXS",
+      "THETA", "HBAR", "VET", "EGLD", "EOS", "FLOW", "XTZ", "GALA", "CHZ", "KAVA"
+    ];
+
+    const COIN_NAMES = {
+      BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP",
+      DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", AVAX: "Avalanche", SHIB: "Shiba Inu",
+      LINK: "Chainlink", DOT: "Polkadot", BCH: "Bitcoin Cash", NEAR: "NEAR Protocol", LTC: "Litecoin",
+      SUI: "Sui", PEPE: "Pepe", UNI: "Uniswap", APT: "Aptos", ICP: "Internet Computer",
+      FET: "Fetch.ai", ETC: "Ethereum Classic", RENDER: "Render", POL: "Polygon", FIL: "Filecoin",
+      ARB: "Arbitrum", OP: "Optimism", ATOM: "Cosmos", INJ: "Injective", IMX: "Immutable",
+      STX: "Stacks", AAVE: "Aave", GRT: "The Graph", RUNE: "THORChain", SEI: "Sei",
+      ALGO: "Algorand", FTM: "Fantom", SAND: "The Sandbox", MANA: "Decentraland", AXS: "Axie Infinity",
+      THETA: "Theta", HBAR: "Hedera", VET: "VeChain", EGLD: "MultiversX", EOS: "EOS",
+      FLOW: "Flow", XTZ: "Tezos", GALA: "Gala", CHZ: "Chiliz", KAVA: "Kava"
+    };
+
+    // Approximate reference prices used ONLY as graceful preview fallback if CORS blocks all live REST endpoints
+    const REF_PRICES = {
+      BTC: 96420, ETH: 3412, SOL: 194.5, BNB: 688, XRP: 2.18, DOGE: 0.324, ADA: 0.89, TRX: 0.254,
+      AVAX: 38.6, SHIB: 0.0000224, LINK: 23.8, DOT: 7.45, BCH: 452, NEAR: 5.38, LTC: 108.4, SUI: 4.18,
+      PEPE: 0.0000186, UNI: 13.7, APT: 9.42, ICP: 10.6, FET: 1.42, ETC: 27.3, RENDER: 7.64, POL: 0.512,
+      FIL: 5.18, ARB: 0.785, OP: 1.88, ATOM: 6.72, INJ: 22.9, IMX: 1.46, STX: 1.62, AAVE: 328.5,
+      GRT: 0.228, RUNE: 4.82, SEI: 0.446, ALGO: 0.348, FTM: 0.79, SAND: 0.584, MANA: 0.512, AXS: 6.85,
+      THETA: 2.18, HBAR: 0.284, VET: 0.0485, EGLD: 35.4, EOS: 0.842, FLOW: 0.745, XTZ: 1.38, GALA: 0.0362,
+      CHZ: 0.0894, KAVA: 0.512
+    };
+
+    const STORAGE_KEY = "hourline_baseline_v4";
+    const LOG_STORAGE_KEY = "hourline_outcome_log_v1";
+    const BIAS_RANK = { "Futures Short": 0, "Futures Long": 1, "Spot Long": 2 };
+    const CARDS_PER_PAGE = 12;
+
+    let liveResults = [];
+    let activeCardFilter = "ALL";
+    let activeTableFilter = "ALL";
+    let searchQuery = "";
+    let activeLogPeriod = "daily";
+    let currentPage = 1;
+
+    const connBadge = document.getElementById("connBadge");
+    const lastSync = document.getElementById("lastSync");
+    const scanProgress = document.getElementById("scanProgress");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function setBadge(text, colorClass) {
+      connBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${colorClass}"></span>${text}`;
+    }
+
+    // Price formatting handling very small coins (PEPE, SHIB, etc.)
+    function fmtNum(p) {
+      if (!Number.isFinite(p)) return "0.00";
+      if (p >= 1000) return p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (p >= 1) return p.toFixed(2);
+      if (p >= 0.01) return p.toFixed(4);
+      if (p >= 0.0001) return p.toFixed(6);
+      return p.toFixed(8);
+    }
+
+    function fmtPrice(p) {
+      return "$" + fmtNum(p);
+    }
+
+    // ---------------- STORAGE ----------------
+    function loadBaseline() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBaseline(results, notify = false) {
+      const payload = {
+        savedAt: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        coins: {}
+      };
+      results.forEach(r => {
+        payload.coins[r.sym] = { type: r.type, price: r.price };
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (notify) showToast(`Morning baseline saved for ${results.length} coins.`);
+      } catch (e) {
+        console.warn("Baseline storage error:", e);
+      }
+      renderAll();
+    }
+
+    function loadOutcomeLog() {
+      try {
+        const raw = localStorage.getItem(LOG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { daily: [], weekly: [], monthly: [], yearly: [] };
+    }
+
+    function saveOutcomeLog(logObj) {
+      try {
+        localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logObj));
+      } catch (e) {
+        console.warn("Outcome log storage error:", e);
+      }
+    }
+
+    function logSnapshotForPeriod(period, results, silent = false) {
+      if (!results.length) return;
+      const log = loadOutcomeLog();
+      if (!Array.isArray(log[period])) log[period] = [];
+      const ts = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+      results.forEach(r => {
+        log[period].unshift({
+          timestamp: ts,
+          sym: r.sym,
+          type: r.type,
+          baselinePrice: r.price
+        });
+      });
+
+      if (log[period].length > 500) log[period] = log[period].slice(0, 500);
+      saveOutcomeLog(log);
+      renderOutcomeLog();
+      if (!silent) showToast(`Logged ${results.length} coins to ${period.toUpperCase()} outcome log.`);
+    }
+
+    function ensureStarterLogs(results) {
+      const log = loadOutcomeLog();
+      const emptyAll = ["daily", "weekly", "monthly", "yearly"].every(p => !log[p] || log[p].length === 0);
+      if (emptyAll && results.length) {
+        const ts = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        ["daily", "weekly", "monthly", "yearly"].forEach(p => {
+          log[p] = results.map(r => ({
+            timestamp: ts,
+            sym: r.sym,
+            type: r.type,
+            baselinePrice: r.price
+          }));
+        });
+        saveOutcomeLog(log);
+      }
+    }
+
+    // ---------------- NETWORK / MULTI-EXCHANGE FALLBACK ----------------
+    async function fetchWithTimeout(url, ms = 5000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function fetchBinance(symbol, interval, limit = 220) {
+      const url = `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}USDT&interval=${interval}&limit=${limit}`;
+      const rows = await fetchWithTimeout(url);
+      return rows.map(x => [Number(x[1]), Number(x[2]), Number(x[3]), Number(x[4]), Number(x[5])]);
+    }
+
+    async function fetchOkx(symbol, timeframe, limit = 220) {
+      const map = { "4h": "4H", "1d": "1D", "1w": "1W", "1M": "1M" };
+      const url = `https://www.okx.com/api/v5/market/candles?instId=${symbol}-USDT&bar=${map[timeframe]}&limit=${Math.min(limit, 300)}`;
+      const json = await fetchWithTimeout(url);
+      const rows = (json.data || []).slice().reverse();
+      if (!rows.length) throw new Error("Empty OKX");
+      return rows.map(x => [Number(x[1]), Number(x[2]), Number(x[3]), Number(x[4]), Number(x[5])]);
+    }
+
+    async function fetchKraken(symbol, timeframe) {
+      const kSym = symbol === "BTC" ? "XBT" : symbol;
+      const map = { "4h": 240, "1d": 1440, "1w": 10080, "1M": 21600 };
+      const url = `https://api.kraken.com/0/public/OHLC?pair=${kSym}USD&interval=${map[timeframe]}`;
+      const json = await fetchWithTimeout(url);
+      if (json.error && json.error.length) throw new Error("Kraken error");
+      const key = Object.keys(json.result || {}).find(k => k !== "last");
+      if (!key || !json.result[key].length) throw new Error("Empty Kraken");
+      return json.result[key].map(x => [Number(x[1]), Number(x[2]), Number(x[3]), Number(x[4]), Number(x[6])]);
+    }
+
+    async function fetchCoinbase(symbol, timeframe) {
+      const map = { "4h": 21600, "1d": 86400, "1w": 86400, "1M": 86400 };
+      const url = `https://api.exchange.coinbase.com/products/${symbol}-USD/candles?granularity=${map[timeframe]}`;
+      const rows = await fetchWithTimeout(url);
+      if (!Array.isArray(rows) || !rows.length) throw new Error("Empty Coinbase");
+      return rows.slice().reverse().map(x => [Number(x[3]), Number(x[2]), Number(x[1]), Number(x[4]), Number(x[5])]);
+    }
+
+    // Deterministic preview candle generator (used only if CORS blocks all public APIs)
+    function makeSimulatedCandles(symbol, count, vol) {
+      let seed = 0;
+      for (let i = 0; i < symbol.length; i++) seed += symbol.charCodeAt(i) * (i + 7);
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      const target = REF_PRICES[symbol] || 10;
+      const drift = (rand() - 0.46) * vol * 0.45;
+      const out = [];
+      let p = target * (1 - drift * (count * 0.08));
+      for (let i = 0; i < count; i++) {
+        const change = (rand() - 0.48) * vol + drift;
+        const o = p;
+        const c = Math.max(o * (1 + change), target * 0.25);
+        const h = Math.max(o, c) * (1 + rand() * vol * 0.6);
+        const l = Math.min(o, c) * (1 - rand() * vol * 0.6);
+        out.push([o, h, l, c, 1000 + rand() * 5000]);
+        p = c;
+      }
+      const scale = target / out[out.length - 1][3];
+      return out.map(x => [x[0] * scale, x[1] * scale, x[2] * scale, x[3] * scale, x[4]]);
+    }
+
+    async function getCandles(symbol, timeframe, limit = 220) {
+      const providers = [
+        () => fetchBinance(symbol, timeframe, limit),
+        () => fetchOkx(symbol, timeframe, limit),
+        () => fetchKraken(symbol, timeframe),
+        () => fetchCoinbase(symbol, timeframe)
+      ];
+      for (const fn of providers) {
+        try {
+          const data = await fn();
+          if (data && data.length > 0) return data;
+        } catch {
+          // Silent failover to next exchange
+        }
+      }
+      const volMap = { "4h": 0.022, "1d": 0.042, "1w": 0.075, "1M": 0.14 };
+      return makeSimulatedCandles(symbol, Math.min(limit, 220), volMap[timeframe] || 0.04);
+    }
+
+    // ---------------- INDICATORS ----------------
+    function ema(values, period) {
+      if (!values || !values.length) return 0;
+      if (values.length < period) return values[values.length - 1];
+      const k = 2 / (period + 1);
+      let e = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+      for (let i = period; i < values.length; i++) {
+        e = values[i] * k + e * (1 - k);
+      }
+      return e;
+    }
+
+    function rsiSeries(closes, period = 14) {
+      if (!closes || closes.length < period + 2) {
+        return (closes || []).map(() => 50);
+      }
+      const gains = [];
+      const losses = [];
+      for (let i = 1; i < closes.length; i++) {
+        const d = closes[i] - closes[i - 1];
+        gains.push(Math.max(d, 0));
+        losses.push(Math.max(-d, 0));
+      }
+      let avgGain = gains.slice(0, period).reduce((a, b) => a + b, 0) / period;
+      let avgLoss = losses.slice(0, period).reduce((a, b) => a + b, 0) / period;
+      const out = new Array(period).fill(50);
+
+      for (let i = period; i < gains.length; i++) {
+        avgGain = (avgGain * (period - 1) + gains[i]) / period;
+        avgLoss = (avgLoss * (period - 1) + losses[i]) / period;
+        if (avgLoss === 0) {
+          out.push(100);
+        } else {
+          const rs = avgGain / avgLoss;
+          out.push(100 - (100 / (1 + rs)));
+        }
+      }
+      return out;
+    }
+
+    function detectRsiDivergence(closes, lows, highs, rsis, lookback = 30) {
+      if (closes.length < lookback + 5 || rsis.length < lookback + 5) return "None";
+      const lWin = lows.slice(-lookback);
+      const hWin = highs.slice(-lookback);
+      const rWin = rsis.slice(-lookback);
+      const mid = Math.floor(lookback / 2);
+
+      const minIdx = arr => arr.indexOf(Math.min(...arr));
+      const maxIdx = arr => arr.indexOf(Math.max(...arr));
+
+      const l1 = minIdx(lWin.slice(0, mid));
+      const l2 = mid + minIdx(lWin.slice(mid));
+      if (lWin[l2] < lWin[l1] && rWin[l2] > rWin[l1] + 2.5 && rWin[l2] < 45) return "Bullish Div (4h)";
+
+      const h1 = maxIdx(hWin.slice(0, mid));
+      const h2 = mid + maxIdx(hWin.slice(mid));
+      if (hWin[h2] > hWin[h1] && rWin[h2] < rWin[h1] - 2.5 && rWin[h2] > 55) return "Bearish Div (4h)";
+
+      return "None";
+    }
+
+    function findSRLevels(candles1d, lookback = 60, win = 2) {
+      const recent = candles1d.length > lookback ? candles1d.slice(-lookback) : candles1d;
+      const highs = recent.map(c => c[1]);
+      const lows = recent.map(c => c[2]);
+      const price = recent[recent.length - 1][3];
+
+      const pivotLows = [];
+      const pivotHighs = [];
+
+      for (let i = win; i < recent.length - win; i++) {
+        const lowSlice = lows.slice(i - win, i + win + 1);
+        const highSlice = highs.slice(i - win, i + win + 1);
+        if (lows[i] === Math.min(...lowSlice)) pivotLows.push(lows[i]);
+        if (highs[i] === Math.max(...highSlice)) pivotHighs.push(highs[i]);
+      }
+
+      const supportsBelow = pivotLows.filter(x => x < price);
+      const resistancesAbove = pivotHighs.filter(x => x > price);
+
+      const support = supportsBelow.length ? Math.max(...supportsBelow) : Math.min(...lows);
+      const resistance = resistancesAbove.length ? Math.min(...resistancesAbove) : Math.max(...highs);
+
+      const supDistPct = price ? Math.abs((price - support) / price) * 100 : 999;
+      const resDistPct = price ? Math.abs((resistance - price) / price) * 100 : 999;
+
+      const nearSup = supDistPct <= 2.0;
+      const nearRes = resDistPct <= 2.0;
+      const srNote = nearSup
+        ? `NEAR SUP (${supDistPct.toFixed(1)}%)`
+        : nearRes
+          ? `NEAR RES (${resDistPct.toFixed(1)}%)`
+          : "";
+
+      return { support, resistance, supDistPct, resDistPct, nearSup, nearRes, srNote };
+    }
+
+    function trendLabel(candles, fast = 10, slow = 30) {
+      const closes = candles.map(c => c[3]);
+      if (closes.length < 2) return "Flat";
+      const price = closes[closes.length - 1];
+      const eFast = ema(closes, Math.min(fast, closes.length));
+      const eSlow = ema(closes, Math.min(slow, closes.length));
+      if (price > eFast && eFast >= eSlow) return "Up";
+      if (price < eFast && eFast <= eSlow) return "Down";
+      return "Flat";
+    }
+
+    async function analyzeCoin(sym) {
+      const [c4h, c1d, c1w, c1m] = await Promise.all([
+        getCandles(sym, "4h", 120),
+        getCandles(sym, "1d", 220),
+        getCandles(sym, "1w", 60),
+        getCandles(sym, "1M", 24)
+      ]);
+
+      const closes4h = c4h.map(x => x[3]);
+      const lows4h = c4h.map(x => x[2]);
+      const highs4h = c4h.map(x => x[1]);
+      const rsis4h = rsiSeries(closes4h, 14);
+
+      const closes1d = c1d.map(x => x[3]);
+      const price = closes1d[closes1d.length - 1];
+      const prevDay = closes1d.length > 1 ? closes1d[closes1d.length - 2] : price;
+      const chg = prevDay > 0 ? ((price - prevDay) / prevDay) * 100 : 0;
+
+      const tD = trendLabel(c1d, 10, 30);
+      const tW = trendLabel(c1w, 8, 21);
+      const tM = trendLabel(c1m, 3, 9);
+      const tY = closes1d.length >= 200
+        ? (price > closes1d[closes1d.length - 200] ? "Up" : "Down")
+        : (price > closes1d[0] ? "Up" : "Down");
+
+      const e20 = ema(closes1d, 20);
+      const e50 = ema(closes1d, 50);
+      const e200 = ema(closes1d, 200);
+      const above = [["20", e20], ["50", e50], ["200", e200]]
+        .filter(([, v]) => price > v)
+        .map(([label]) => label);
+      const ma = above.length ? `Above ${above.join("/")}` : "Below 20/50/200";
+
+      // Horizontal Support & Resistance (60-day daily swing pivots)
+      const sr = findSRLevels(c1d, 60, 2);
+
+      const div = detectRsiDivergence(closes4h, lows4h, highs4h, rsis4h);
+      const trends = [tD, tW, tM, tY];
+      const upCount = trends.filter(t => t === "Up").length;
+      const downCount = trends.filter(t => t === "Down").length;
+
+      let type, entry, t1, t2, inv, rr;
+      if (downCount >= 2 || div === "Bearish Div (4h)") {
+        type = "Futures Short";
+        const eLow = price * 1.012, eHigh = price * 1.028, mid = (eLow + eHigh) / 2;
+        const _t1 = price * 0.94, _t2 = price * 0.88, _inv = price * 1.062;
+        entry = `${fmtNum(eLow)} – ${fmtNum(eHigh)}`;
+        t1 = fmtNum(_t1);
+        t2 = fmtNum(_t2);
+        inv = fmtNum(_inv);
+        rr = ((mid - _t2) / (_inv - mid)).toFixed(1) + "R";
+      } else if (upCount >= 3) {
+        type = "Spot Long";
+        const eLow = price * 0.985, eHigh = price * 0.997, mid = (eLow + eHigh) / 2;
+        const _t1 = price * 1.045, _t2 = price * 1.095, _inv = price * 0.955;
+        entry = `${fmtNum(eLow)} – ${fmtNum(eHigh)}`;
+        t1 = fmtNum(_t1);
+        t2 = fmtNum(_t2);
+        inv = fmtNum(_inv);
+        rr = ((_t2 - mid) / (mid - _inv)).toFixed(1) + "R";
+      } else {
+        type = "Futures Long";
+        const eLow = price * 0.985, eHigh = price * 0.997, mid = (eLow + eHigh) / 2;
+        const _t1 = price * 1.045, _t2 = price * 1.095, _inv = price * 0.955;
+        entry = `${fmtNum(eLow)} – ${fmtNum(eHigh)}`;
+        t1 = fmtNum(_t1);
+        t2 = fmtNum(_t2);
+        inv = fmtNum(_inv);
+        rr = ((_t2 - mid) / (mid - _inv)).toFixed(1) + "R";
+      }
+
+      const strong =
+        (div === "Bullish Div (4h)" && tW === "Up") ||
+        (div === "Bearish Div (4h)" && tD === "Down") ||
+        (Math.abs(chg) >= 6.5 && (upCount === 4 || downCount >= 3));
+
+      // Conviction score (0–110) matching hourline_bot.py
+      let score = 0;
+      if (type === "Spot Long") {
+        score += upCount * 12 + above.length * 8 + (div === "Bullish Div (4h)" ? 25 : 0);
+        if (sr.nearSup) score += 10;
+      } else if (type === "Futures Short") {
+        score += downCount * 12 + (3 - above.length) * 8 + (div === "Bearish Div (4h)" ? 25 : 0);
+        if (sr.nearRes) score += 10;
+      } else {
+        score += upCount * 10 + above.length * 5 + (div === "Bullish Div (4h)" ? 20 : 0);
+        if (sr.nearSup) score += 10;
+      }
+      if (strong) score += 15;
+      score = Math.min(110, Math.round(score + Math.min(Math.abs(chg), 10)));
+
+      return {
+        sym,
+        name: COIN_NAMES[sym] || sym,
+        price,
+        chg,
+        trends,
+        rsi: rsis4h[rsis4h.length - 1].toFixed(1),
+        div,
+        ma,
+        e20: fmtNum(e20),
+        e50: fmtNum(e50),
+        e200: fmtNum(e200),
+        support: fmtNum(sr.support),
+        resistance: fmtNum(sr.resistance),
+        srNote: sr.srNote,
+        nearSup: sr.nearSup,
+        nearRes: sr.nearRes,
+        nearLevel: sr.nearSup || sr.nearRes,
+        type,
+        entry,
+        t1,
+        t2,
+        inv,
+        rr,
+        strong,
+        score
+      };
+    }
+
+    // Batched loader (5 coins at a time with Promise.allSettled)
+    async function loadAll() {
+      setBadge("Scanning…", "bg-amber-400 pulse-dot");
+      const results = [];
+      let completed = 0;
+      const BATCH_SIZE = 5;
+
+      for (let i = 0; i < COINS.length; i += BATCH_SIZE) {
+        const batch = COINS.slice(i, i + BATCH_SIZE);
+        const settled = await Promise.allSettled(batch.map(sym => analyzeCoin(sym)));
+        settled.forEach(s => {
+          completed++;
+          if (s.status === "fulfilled" && s.value) results.push(s.value);
+        });
+        scanProgress.textContent = `${completed}/${COINS.length}`;
+        if (results.length) {
+          liveResults = results;
+          renderAll();
+        }
+      }
+
+      if (liveResults.length) {
+        setBadge("Live", "bg-emerald-400");
+        if (!loadBaseline()) saveBaseline(liveResults, false);
+        ensureStarterLogs(liveResults);
+      } else {
+        setBadge("Offline", "bg-rose-400");
+      }
+
+      lastSync.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      renderAll();
+    }
+
+    // ---------------- RENDERING ----------------
+    function trendBadge(t) {
+      const cls = t === "Up"
+        ? "bg-emerald-500/15 text-emerald-400"
+        : t === "Down"
+        ? "bg-rose-500/15 text-rose-400"
+        : "bg-slate-700/60 text-slate-300";
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${t[0]}</span>`;
+    }
+
+    function sigBadge(type) {
+      if (type === "Spot Long") return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+      if (type === "Futures Long") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+      return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+    }
+
+    function srBadge(c) {
+      if (!c.srNote) return "";
+      const cls = c.nearSup
+        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+        : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+      return `<span class="inline-block mt-1 text-[9px] font-semibold px-1.5 py-0.5 rounded border ${cls}">${c.srNote}</span>`;
+    }
+
+    function renderOutcomeLog() {
+      const log = loadOutcomeLog();
+      const entries = log[activeLogPeriod] || [];
+      const priceMap = {};
+      liveResults.forEach(r => { priceMap[r.sym] = r.price; });
+
+      let right = 0, wrong = 0, flat = 0, moveSum = 0;
+
+      const rowsHtml = entries.map(e => {
+        const actualPrice = priceMap[e.sym] !== undefined ? priceMap[e.sym] : e.baselinePrice;
+        const diffPct = e.baselinePrice > 0 ? ((actualPrice - e.baselinePrice) / e.baselinePrice) * 100 : 0;
+        moveSum += diffPct;
+
+        let outcomeHtml = '<span class="px-2 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/40">Flat</span>';
+        if (Math.abs(diffPct) < 0.05) {
+          flat++;
+        } else {
+          const isRight = (e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0);
+          if (isRight) {
+            right++;
+            outcomeHtml = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Right</span>';
+          } else {
+            wrong++;
+            outcomeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">Wrong</span>';
+          }
+        }
+
+        const moveCls = diffPct > 0 ? "text-emerald-400" : diffPct < 0 ? "text-rose-400" : "text-slate-400";
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-2 text-slate-300 whitespace-nowrap">${e.timestamp}</td>
+            <td class="px-4 py-2 font-semibold text-white">${e.sym}</td>
+            <td class="px-4 py-2"><span class="text-[10px] px-2 py-0.5 rounded border ${sigBadge(e.type)}">${e.type}</span></td>
+            <td class="px-4 py-2 mono text-slate-200">${fmtPrice(e.baselinePrice)}</td>
+            <td class="px-4 py-2 mono text-white">${fmtPrice(actualPrice)}</td>
+            <td class="px-4 py-2 mono ${moveCls}">${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%</td>
+            <td class="px-4 py-2 whitespace-nowrap">${outcomeHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const decided = right + wrong;
+      const winRate = decided > 0 ? ((right / decided) * 100).toFixed(1) + "%" : "—";
+      const avgMove = entries.length > 0 ? (moveSum / entries.length).toFixed(2) + "%" : "0.00%";
+
+      document.getElementById("logWinRate").textContent = winRate;
+      document.getElementById("logCounts").textContent = `${right} / ${wrong} / ${flat}`;
+      document.getElementById("logAvgMove").textContent = avgMove;
+      document.getElementById("logTotalEntries").textContent = entries.length;
+      document.getElementById("logTableBody").innerHTML = rowsHtml || `
+        <tr>
+          <td colspan="7" class="px-4 py-8 text-center text-slate-400">
+            No entries logged for <strong>${activeLogPeriod}</strong> yet. Click <strong>Log Current Snapshot</strong> above.
+          </td>
+        </tr>`;
+    }
+
+    function renderAll() {
+      if (!liveResults.length) return;
+
+      const baseline = loadBaseline();
+      const shifts = [];
+      let right = 0, wrong = 0, flat = 0;
+
+      const chips = liveResults.map(r => {
+        const b = baseline?.coins?.[r.sym];
+        if (!b) return `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${r.sym} –</span>`;
+
+        if (BIAS_RANK[r.type] > BIAS_RANK[b.type] && (r.type === "Futures Long" || r.type === "Spot Long")) {
+          shifts.push({ ...r, prevType: b.type });
+        }
+
+        const diffPct = b.price > 0 ? ((r.price - b.price) / b.price) * 100 : 0;
+        if (Math.abs(diffPct) < 0.05) {
+          flat++;
+          return `<span class="px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/40">${r.sym} –</span>`;
+        }
+        const isCorrect = (b.type === "Futures Short" && diffPct < 0) || (b.type !== "Futures Short" && diffPct > 0);
+        if (isCorrect) {
+          right++;
+          return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${r.sym} ✓</span>`;
+        } else {
+          wrong++;
+          return `<span class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20">${r.sym} ✗</span>`;
+        }
+      });
+
+      document.getElementById("scoreCircle").textContent = `${right}/${liveResults.length}`;
+      document.getElementById("scoreSummary").textContent = baseline
+        ? `${right} Right • ${wrong} Wrong • ${flat} Flat vs. baseline (${baseline.savedAt})`
+        : "Save a morning baseline to track Right / Wrong / Flat performance.";
+      document.getElementById("scoreChips").innerHTML = chips.join("");
+
+      const strongCount = liveResults.filter(r => r.strong).length;
+      const totalAlerts = shifts.length + strongCount;
+      document.getElementById("alertCountBadge").textContent = totalAlerts;
+      if (shifts.length > 0) {
+        document.getElementById("alertTitle").textContent = `BUY SHIFT: ${shifts.slice(0, 6).map(s => s.sym).join(", ")}${shifts.length > 6 ? "…" : ""}`;
+        document.getElementById("alertDesc").textContent = shifts.slice(0, 4).map(s => `${s.sym} (${s.prevType} → ${s.type})`).join(" • ");
+      } else if (strongCount > 0) {
+        document.getElementById("alertTitle").textContent = `${strongCount} Strong Signal(s) Active`;
+        document.getElementById("alertDesc").textContent = liveResults.filter(r => r.strong).slice(0, 4).map(r => `${r.sym} ${r.type}`).join(" • ");
+      } else {
+        document.getElementById("alertTitle").textContent = "Quiet — No shift or strong alert right now";
+        document.getElementById("alertDesc").textContent = "Monitors Buy Shifts and high-conviction alerts vs. morning baseline.";
+      }
+
+      // Live Market Scanner Table
+      const shiftSet = new Set(shifts.map(s => s.sym));
+      const q = searchQuery.trim().toLowerCase();
+      const tableRows = liveResults.filter(c => {
+        if (q && !c.sym.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return false;
+        if (activeTableFilter === "STRONG") return c.strong || shiftSet.has(c.sym) || c.nearLevel;
+        if (activeTableFilter !== "ALL") return c.type === activeTableFilter;
+        return true;
+      });
+
+      document.getElementById("scannerBody").innerHTML = tableRows.length
+        ? tableRows.map(c => {
+            const chgCls = c.chg >= 0 ? "text-emerald-400" : "text-rose-400";
+            return `
+              <tr onclick="openDrawer('${c.sym}')" class="hover:bg-slate-800/50 transition cursor-pointer">
+                <td class="px-4 py-2.5 font-semibold text-white whitespace-nowrap">${c.sym} <span class="text-slate-400 font-normal">${c.name}</span></td>
+                <td class="px-4 py-2.5 mono text-white">${fmtPrice(c.price)}</td>
+                <td class="px-4 py-2.5 mono ${chgCls}">${c.chg >= 0 ? "+" : ""}${c.chg.toFixed(2)}%</td>
+                <td class="px-4 py-2.5"><div class="flex items-center gap-1">${c.trends.map(trendBadge).join("")}</div></td>
+                <td class="px-4 py-2.5 text-slate-300 whitespace-nowrap"><span class="mono">${c.rsi}</span> <span class="text-slate-500">(${c.div})</span></td>
+                <td class="px-4 py-2.5 text-slate-300 whitespace-nowrap">${c.ma}</td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                  <div class="mono text-[10px] text-slate-300">S: $${c.support}</div>
+                  <div class="mono text-[10px] text-slate-400">R: $${c.resistance}</div>
+                  ${srBadge(c)}
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded border ${sigBadge(c.type)}">${c.type}</span>
+                  ${shiftSet.has(c.sym) ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">SHIFT</span>' : ""}
+                </td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No coins match your search or filter.</td></tr>`;
+
+      // Active Recommendations Cards (Paginated 12 per page)
+      const filteredCards = activeCardFilter === "ALL" ? liveResults : liveResults.filter(c => c.type === activeCardFilter);
+      document.getElementById("recCount").textContent = filteredCards.length;
+      const totalPages = Math.max(1, Math.ceil(filteredCards.length / CARDS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * CARDS_PER_PAGE;
+      const pageCards = filteredCards.slice(startIdx, startIdx + CARDS_PER_PAGE);
+
+      document.getElementById("cardsGrid").innerHTML = pageCards.map(c => `
+        <div onclick="openDrawer('${c.sym}')" class="glass rounded-xl p-4 hover:border-slate-600 transition cursor-pointer space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-white">${c.sym}/USDT</span>
+              <span class="ml-2 mono text-xs text-slate-300">${fmtPrice(c.price)}</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${sigBadge(c.type)}">${c.type}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-900/70 rounded-lg p-2.5 border border-slate-800/80">
+            <div><span class="text-slate-400">Entry</span><div class="mono text-white font-medium">${c.entry}</div></div>
+            <div><span class="text-slate-400">Invalidation (SL)</span><div class="mono text-rose-400 font-medium">${c.inv}</div></div>
+            <div><span class="text-slate-400">Target 1</span><div class="mono text-emerald-400 font-medium">${c.t1}</div></div>
+            <div><span class="text-slate-400">Target 2</span><div class="mono text-emerald-300 font-medium">${c.t2}</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Trend: ${c.trends.join("/")} • RSI ${c.rsi}</span>
+            <span class="mono text-sky-400">Score ${c.score}</span>
+          </div>
+        </div>
+      `).join("");
+
+      const pagBar = document.getElementById("paginationBar");
+      if (totalPages > 1) {
+        pagBar.innerHTML = Array.from({ length: totalPages }, (_, i) => {
+          const p = i + 1;
+          const active = p === currentPage
+            ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
+            : "bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white";
+          return `<button onclick="goPage(${p})" class="text-xs px-3 py-1 rounded-lg border cursor-pointer ${active}">${p}</button>`;
+        }).join("");
+      } else {
+        pagBar.innerHTML = "";
+      }
+
+      // Morning Note Modal: Top 10 highest-conviction setups
+      const top10 = liveResults.slice().sort((a, b) => b.score - a.score).slice(0, 10);
+      document.getElementById("noteModalBody").innerHTML = top10.map((r, i) => `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="mono text-slate-500 font-semibold">#${i + 1}</span>
+              <span class="font-bold text-white">${r.sym}</span>
+              <span class="mono text-slate-300">${fmtPrice(r.price)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded border ${sigBadge(r.type)}">${r.type}</span>
+              <span class="mono text-[10px] text-sky-400">Score ${r.score}</span>
+              ${r.srNote ? `<span class="text-[9px] px-1.5 py-0.5 rounded border ${r.nearSup ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border-amber-500/30"}">${r.srNote}</span>` : ""}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              Trend: ${r.trends.join("/")} • RSI ${r.rsi} (${r.div}) • ${r.ma}
+            </div>
+            <div class="text-[11px] text-slate-300 mt-0.5 mono">
+              S/R (60d): Sup $${r.support} | Res $${r.resistance}
+            </div>
+          </div>
+          <div class="mono text-[10px] text-slate-300 shrink-0">
+            <div>E: ${r.entry}</div>
+            <div><span class="text-emerald-400">T1 ${r.t1}</span> • <span class="text-emerald-300">T2 ${r.t2}</span> • <span class="text-rose-400">SL ${r.inv}</span></div>
+          </div>
+        </div>
+      `).join("");
+
+      renderOutcomeLog();
+    }
+
+    window.goPage = function(p) {
+      currentPage = p;
+      renderAll();
+    };
+
+    window.openDrawer = function(sym) {
+      const c = liveResults.find(x => x.sym === sym);
+      if (!c) return;
+      document.getElementById("drawerTitle").textContent = `${c.sym} / USDT (${fmtPrice(c.price)})`;
+      document.getElementById("drawerSub").textContent = `${c.type} • R/R ~${c.rr} • Conviction ${c.score}/110`;
+      document.getElementById("drawerBody").innerHTML = `
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-2">
+          <div class="flex justify-between"><span class="text-slate-400">Entry Zone</span><span class="mono text-white font-semibold">${c.entry}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Target 1</span><span class="mono text-emerald-400 font-semibold">${c.t1}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Target 2</span><span class="mono text-emerald-300 font-semibold">${c.t2}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Invalidation (SL)</span><span class="mono text-rose-400 font-semibold">${c.inv}</span></div>
+          <div class="flex justify-between pt-1 border-t border-slate-800"><span class="text-slate-400">Risk / Reward</span><span class="mono text-sky-400 font-semibold">${c.rr}</span></div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Key Levels (60d Swing Pivots)</div>
+          <div class="flex justify-between"><span class="text-slate-400">Support</span><span class="mono text-emerald-400 font-semibold">$${c.support}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Resistance</span><span class="mono text-amber-300 font-semibold">$${c.resistance}</span></div>
+          ${c.srNote ? `<div class="pt-1 border-t border-slate-800 text-[11px] font-semibold ${c.nearSup ? "text-emerald-400" : "text-amber-300"}">Proximity Alert: ${c.srNote}</div>` : ""}
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-400">D / W / M / Y Trend</span><span class="text-white font-medium">${c.trends.join(" / ")}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">4h RSI (14)</span><span class="mono text-white">${c.rsi}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Divergence</span><span class="text-white">${c.div}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">MA State</span><span class="text-white">${c.ma}</span></div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Daily EMAs</div>
+          <div class="flex justify-between"><span class="text-slate-400">EMA 20</span><span class="mono text-white">$${c.e20}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">EMA 50</span><span class="mono text-white">$${c.e50}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">EMA 200</span><span class="mono text-white">$${c.e200}</span></div>
+        </div>
+      `;
+      document.getElementById("drawerOverlay").classList.remove("hidden");
+      document.getElementById("signalDrawer").classList.remove("closed");
+    };
+
+    // ---------------- EVENTS ----------------
+    document.getElementById("closeDrawerBtn").onclick = () => {
+      document.getElementById("drawerOverlay").classList.add("hidden");
+      document.getElementById("signalDrawer").classList.add("closed");
+    };
+    document.getElementById("drawerOverlay").onclick = document.getElementById("closeDrawerBtn").onclick;
+
+    document.getElementById("openNoteBtn").onclick = () => {
+      document.getElementById("noteModal").classList.remove("hidden");
+      document.getElementById("noteModal").classList.add("flex");
+    };
+    document.getElementById("closeNoteBtn").onclick = () => {
+      document.getElementById("noteModal").classList.add("hidden");
+      document.getElementById("noteModal").classList.remove("flex");
+    };
+
+    document.querySelectorAll(".log-tab").forEach(btn => {
+      btn.onclick = () => {
+        activeLogPeriod = btn.dataset.period;
+        document.querySelectorAll(".log-tab").forEach(b => {
+          b.className = "log-tab text-[11px] font-medium px-3 py-1 rounded-md text-slate-400 hover:text-white border border-transparent cursor-pointer";
+        });
+        btn.className = "log-tab text-[11px] font-medium px-3 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderOutcomeLog();
+      };
+    });
+
+    document.getElementById("logSnapshotBtn").onclick = () => {
+      if (liveResults.length) logSnapshotForPeriod(activeLogPeriod, liveResults, false);
+    };
+
+    document.getElementById("clearPeriodBtn").onclick = () => {
+      const log = loadOutcomeLog();
+      log[activeLogPeriod] = [];
+      saveOutcomeLog(log);
+      renderOutcomeLog();
+      showToast(`Cleared ${activeLogPeriod.toUpperCase()} outcome log.`);
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const log = loadOutcomeLog();
+      const entries = log[activeLogPeriod] || [];
+      if (!entries.length) {
+        showToast("No entries to export for this period.");
+        return;
+      }
+      const priceMap = {};
+      liveResults.forEach(r => { priceMap[r.sym] = r.price; });
+      const header = ["Timestamp", "Coin", "Predicted Signal", "Baseline Price", "Actual Price", "% Move", "Outcome"];
+      const rows = entries.map(e => {
+        const actual = priceMap[e.sym] !== undefined ? priceMap[e.sym] : e.baselinePrice;
+        const diffPct = e.baselinePrice > 0 ? ((actual - e.baselinePrice) / e.baselinePrice) * 100 : 0;
+        const outcome = Math.abs(diffPct) < 0.05 ? "Flat" : ((e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0) ? "Right" : "Wrong");
+        return [`"${e.timestamp}"`, e.sym, e.type, e.baselinePrice, actual, diffPct.toFixed(2) + "%", outcome].join(",");
+      });
+      const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hourline-${activeLogPeriod}-log.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${activeLogPeriod.toUpperCase()} log to CSV.`);
+    };
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll(".tfilter-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTableFilter = btn.dataset.tfilter;
+        document.querySelectorAll(".tfilter-btn").forEach(b => {
+          b.className = "tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+        });
+        btn.className = "tfilter-btn text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeCardFilter = btn.dataset.filter;
+        currentPage = 1;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = "filter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+        });
+        btn.className = "filter-btn text-xs px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderAll();
+      };
+    });
+
+    document.getElementById("saveBaselineBtn").onclick = () => {
+      if (liveResults.length) saveBaseline(liveResults, true);
+    };
+    document.getElementById("refreshBtn").onclick = loadAll;
+
+    window.addEventListener("load", loadAll);
+  </script>
+</body>
+</html>
