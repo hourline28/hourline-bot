@@ -182,6 +182,32 @@ def detect_rsi_divergence(closes, lows, highs, rsis, lookback=30):
     return "None"
 
 
+def find_sr_levels(candles_1d, lookback=60, window=2):
+    """Finds nearest horizontal Support & Resistance from recent daily swing lows/highs."""
+    recent = candles_1d[-lookback:] if len(candles_1d) > lookback else candles_1d
+    highs = [c[1] for c in recent]
+    lows = [c[2] for c in recent]
+    price = recent[-1][3]
+
+    pivot_lows, pivot_highs = [], []
+    for i in range(window, len(recent) - window):
+        if lows[i] == min(lows[i - window : i + window + 1]):
+            pivot_lows.append(lows[i])
+        if highs[i] == max(highs[i - window : i + window + 1]):
+            pivot_highs.append(highs[i])
+
+    supports_below = [x for x in pivot_lows if x < price]
+    resistances_above = [x for x in pivot_highs if x > price]
+
+    support = max(supports_below) if supports_below else min(lows)
+    resistance = min(resistances_above) if resistances_above else max(highs)
+
+    sup_dist_pct = abs((price - support) / price) * 100.0 if price else 999.0
+    res_dist_pct = abs((resistance - price) / price) * 100.0 if price else 999.0
+
+    return support, resistance, sup_dist_pct, res_dist_pct
+
+
 def trend_label(candles, fast=10, slow=30):
     closes = [c[3] for c in candles]
     if len(closes) < 2:
@@ -238,6 +264,17 @@ def analyze_coin(sym: str):
     above = [label for label, val in [("20", e20), ("50", e50), ("200", e200)] if price > val]
     ma_state = f"Above {'/'.join(above)}" if above else "Below 20/50/200"
 
+    # Horizontal Support & Resistance (60-day daily swing pivots)
+    support, resistance, sup_dist, res_dist = find_sr_levels(c1d, lookback=60, window=2)
+    near_sup = sup_dist <= 2.0
+    near_res = res_dist <= 2.0
+    if near_sup:
+        sr_note = f"NEAR SUP ({sup_dist:.1f}%)"
+    elif near_res:
+        sr_note = f"NEAR RES ({res_dist:.1f}%)"
+    else:
+        sr_note = ""
+
     div = detect_rsi_divergence(closes_4h, lows_4h, highs_4h, rsis_4h)
 
     trends = [t_d, t_w, t_m, t_y]
@@ -264,27 +301,33 @@ def analyze_coin(sym: str):
         or (abs(chg_24h) >= 6.5 and (up_count == 4 or down_count >= 3))
     )
 
-    # Conviction score (0–100) to rank the Top 10 out of 50
+    # Conviction score (0–110) to rank Top 10 outside Core 10
     score = 0
     if sig_type == "Spot Long":
         score += up_count * 12
         score += len(above) * 8
         if div == "Bullish Div (4h)":
             score += 25
+        if near_sup:
+            score += 10
     elif sig_type == "Futures Short":
         score += down_count * 12
         score += (3 - len(above)) * 8
         if div == "Bearish Div (4h)":
             score += 25
+        if near_res:
+            score += 10
     else:
         score += up_count * 10
         score += len(above) * 5
         if div == "Bullish Div (4h)":
             score += 20
+        if near_sup:
+            score += 10
 
     if is_strong:
         score += 15
-    score += min(abs(chg_24h), 10.0)  # Slight tie-breaker for active momentum
+    score += min(abs(chg_24h), 10.0)
 
     return {
         "sym": sym,
@@ -294,6 +337,10 @@ def analyze_coin(sym: str):
         "rsi": f"{rsis_4h[-1]:.1f}",
         "div": div,
         "ma": ma_state,
+        "support": fmt_num(support),
+        "resistance": fmt_num(resistance),
+        "sr_note": sr_note,
+        "near_level": near_sup or near_res,
         "type": sig_type,
         "entry": entry,
         "t1": t1,
@@ -376,14 +423,15 @@ def main():
         ]
         for idx, r in enumerate(core_list, start=1):
             t_str = "/".join(x[0] for x in r["trends"])
+            sr_tag = f" [{r['sr_note']}]" if r["sr_note"] else ""
             lines_core.append(
-                f"<b>{idx}. {r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}\n"
+                f"<b>{idx}. {r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}{sr_tag}\n"
                 f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
+                f"S/R: Sup {r['support']} | Res {r['resistance']}\n"
                 f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | SL: {r['inv']}\n"
             )
         notify("\n".join(lines_core))
 
-        # Brief pause so Telegram/Discord keep Message 1 and Message 2 in order
         time.sleep(1.5)
 
         # Message 2: Top 10 Highest-Conviction Setups (deduplicated — excludes Core 10)
@@ -396,9 +444,11 @@ def main():
         ]
         for idx, r in enumerate(top_conviction, start=1):
             t_str = "/".join(x[0] for x in r["trends"])
+            sr_tag = f" [{r['sr_note']}]" if r["sr_note"] else ""
             lines_conv.append(
-                f"<b>{idx}. {r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}\n"
+                f"<b>{idx}. {r['sym']}</b> ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | {r['type']}{sr_tag}\n"
                 f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
+                f"S/R: Sup {r['support']} | Res {r['resistance']}\n"
                 f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | SL: {r['inv']}\n"
             )
         notify("\n".join(lines_conv))
@@ -435,9 +485,10 @@ def main():
             save_state(state)
 
         strong = [r for r in results if r["strong"]]
+        at_levels = [r for r in results if r["near_level"]]
 
-        if not bullish_shifts and not strong:
-            print(f"Hourly check complete ({len(results)} coins): quiet (no Buy Shifts or Strong Signals).")
+        if not bullish_shifts and not strong and not at_levels:
+            print(f"Hourly check complete ({len(results)} coins): quiet.")
             return
 
         lines = [
@@ -452,6 +503,7 @@ def main():
                 lines.append(
                     f"<b>{r['sym']} — BUY ({r['type']})</b> | Was: {morning_type}\n"
                     f"Price: ${fmt_num(r['price'])} ({r['chg_24h']:+.2f}%) | Trend: {t_str} | RSI: {r['rsi']}\n"
+                    f"S/R: Sup {r['support']} | Res {r['resistance']}\n"
                     f"Entry: {r['entry']}\n"
                     f"Target 1: {r['t1']} | Target 2: {r['t2']}\n"
                     f"Stop-Loss (Inv): {r['inv']}\n"
@@ -464,7 +516,16 @@ def main():
                 lines.append(
                     f"<b>{r['sym']} — {r['type']}</b> (${fmt_num(r['price'])}, {r['chg_24h']:+.2f}%)\n"
                     f"Trend: {t_str} | RSI: {r['rsi']} ({r['div']}) | {r['ma']}\n"
+                    f"S/R: Sup {r['support']} | Res {r['resistance']}\n"
                     f"Entry: {r['entry']} | T1: {r['t1']} | T2: {r['t2']} | SL: {r['inv']}\n"
+                )
+
+        if at_levels:
+            lines.append("<b>Key Level Proximity Alerts (within 2.0%):</b>\n")
+            for r in at_levels[:10]:  # Cap at 10 so alerts stay crisp
+                lines.append(
+                    f"<b>{r['sym']}</b> ${fmt_num(r['price'])} — {r['sr_note']} | "
+                    f"Sup {r['support']} / Res {r['resistance']} ({r['type']})"
                 )
 
         notify("\n".join(lines))
