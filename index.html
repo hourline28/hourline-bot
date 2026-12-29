@@ -84,6 +84,15 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
+    <!-- BTC MARKET REGIME BANNER -->
+    <section id="regimeBanner" class="glass rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="uppercase tracking-wider font-semibold text-slate-400">BTC Market Mood:</span>
+        <span id="regimeBadge" class="font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Scanning…</span>
+      </div>
+      <span id="regimeDesc" class="text-slate-400">Checking Bitcoin vs. Daily EMA 20 &amp; EMA 50…</span>
+    </section>
+
     <!-- TOP SCHEDULE CARDS (2-COLUMN GRID) -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="glass rounded-2xl p-5 flex items-center justify-between gap-4">
@@ -283,6 +292,7 @@
             <button data-tfilter="Spot Long" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
             <button data-tfilter="Futures Long" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
             <button data-tfilter="Futures Short" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+            <button data-tfilter="Wait / No Setup" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Wait</button>
             <button data-tfilter="STRONG" class="tfilter-btn text-xs px-3 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Strong/Shift</button>
           </div>
         </div>
@@ -322,6 +332,7 @@
           <button data-filter="Spot Long" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Spot Long</button>
           <button data-filter="Futures Long" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Long</button>
           <button data-filter="Futures Short" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Futures Short</button>
+          <button data-filter="Wait / No Setup" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Wait</button>
         </div>
       </div>
       <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -395,7 +406,7 @@
 
     const STORAGE_KEY = "hourline_baseline_v4";
     const LOG_STORAGE_KEY = "hourline_outcome_log_v1";
-    const BIAS_RANK = { "Futures Short": 0, "Futures Long": 1, "Spot Long": 2 };
+    const BIAS_RANK = { "Wait / No Setup": -1, "Futures Short": 0, "Futures Long": 1, "Spot Long": 2 };
     const CARDS_PER_PAGE = 12;
     const FLAT_BUFFER_PCT = 0.25; // ±0.25% counts as Flat to avoid noise
 
@@ -928,6 +939,16 @@
       if (strong) score += 15;
       score = Math.min(110, Math.round(score + Math.min(Math.abs(chg), 10)));
 
+      // Neutral filter: keep choppy, low-conviction coins out of trade signals
+      if (score < 45 && !strong) {
+        type = "Wait / No Setup";
+        entry = "—";
+        t1 = "—";
+        t2 = "—";
+        inv = "—";
+        rr = "—";
+      }
+
       return {
         sym,
         name: COIN_NAMES[sym] || sym,
@@ -1001,6 +1022,7 @@
     }
 
     function sigBadge(type) {
+      if (type === "Wait / No Setup") return "bg-slate-700/40 text-slate-300 border-slate-600/50";
       if (type === "Spot Long") return "bg-sky-500/15 text-sky-300 border-sky-500/30";
       if (type === "Futures Long") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
       return "bg-rose-500/15 text-rose-300 border-rose-500/30";
@@ -1028,7 +1050,7 @@
         moveSum += diffPct;
 
         let outcomeHtml = '<span class="px-2.5 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600/40">Flat</span>';
-        if (Math.abs(diffPct) < FLAT_BUFFER_PCT) {
+        if (e.type === "Wait / No Setup" || Math.abs(diffPct) < FLAT_BUFFER_PCT) {
           flat++;
         } else {
           const isRight = (e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0);
@@ -1074,6 +1096,29 @@
     function renderAll() {
       if (!liveResults.length) return;
 
+      // Update BTC Market Regime Banner
+      const btc = liveResults.find(r => r.sym === "BTC");
+      if (btc) {
+        const e20 = parseFloat(String(btc.e20).replace(/,/g, ""));
+        const e50 = parseFloat(String(btc.e50).replace(/,/g, ""));
+        const badge = document.getElementById("regimeBadge");
+        const desc = document.getElementById("regimeDesc");
+
+        if (btc.price > e20 && btc.price > e50) {
+          badge.textContent = "Risk-On (Bullish)";
+          badge.className = "font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40";
+          desc.textContent = `BTC ($${fmtNum(btc.price)}) is above both Daily EMA 20 & 50 — favors long setups.`;
+        } else if (btc.price < e20 && btc.price < e50) {
+          badge.textContent = "Risk-Off (Bearish)";
+          badge.className = "font-bold px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/40";
+          desc.textContent = `BTC ($${fmtNum(btc.price)}) is below both Daily EMA 20 & 50 — expect altcoins to lean Short.`;
+        } else {
+          badge.textContent = "Choppy / Mixed";
+          badge.className = "font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40";
+          desc.textContent = `BTC ($${fmtNum(btc.price)}) is between Daily EMA 20 & 50 — be selective and respect Wait signals.`;
+        }
+      }
+
       const baseline = loadBaseline();
       const shifts = [];
 
@@ -1097,7 +1142,9 @@
 
       const chips = scorecardItems.map(r => {
         const b = baseline?.coins?.[r.sym];
-        if (!b) return `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-medium">${r.sym} –</span>`;
+        if (!b || b.type === "Wait / No Setup") {
+          return `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 font-medium">${r.sym} –</span>`;
+        }
 
         const diffPct = b.price > 0 ? ((r.price - b.price) / b.price) * 100 : 0;
         if (Math.abs(diffPct) < FLAT_BUFFER_PCT) {
@@ -1263,14 +1310,14 @@
       const c = liveResults.find(x => x.sym === sym);
       if (!c) return;
       document.getElementById("drawerTitle").textContent = `${c.sym} / USDT (${fmtPrice(c.price)})`;
-      document.getElementById("drawerSub").textContent = `${c.type} • R/R ~${c.rr} • Conviction ${c.score}/110`;
+      document.getElementById("drawerSub").textContent = `${c.type} • R/R: ${String(c.rr).replace(/^-/, "")} • Conviction ${c.score}/110`;
       document.getElementById("drawerBody").innerHTML = `
         <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
           <div class="flex justify-between"><span class="text-slate-400">Entry Zone</span><span class="mono text-white font-semibold">${c.entry}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Target 1</span><span class="mono text-emerald-400 font-semibold">${c.t1}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Target 2</span><span class="mono text-emerald-300 font-semibold">${c.t2}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Stop-Loss (SL)</span><span class="mono text-rose-400 font-semibold">${c.inv}</span></div>
-          <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-slate-400">Risk / Reward</span><span class="mono text-sky-400 font-semibold">${c.rr}</span></div>
+          <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-slate-400">Risk / Reward</span><span class="mono text-sky-400 font-semibold">${String(c.rr).replace(/^-/, "")}</span></div>
         </div>
         <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
           <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Key Levels (60d Swing Pivots)</div>
@@ -1423,7 +1470,9 @@
       const rows = entries.map(e => {
         const actual = priceMap[e.sym] !== undefined ? priceMap[e.sym] : e.baselinePrice;
         const diffPct = e.baselinePrice > 0 ? ((actual - e.baselinePrice) / e.baselinePrice) * 100 : 0;
-        const outcome = Math.abs(diffPct) < FLAT_BUFFER_PCT ? "Flat" : ((e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0) ? "Right" : "Wrong");
+        const outcome = (e.type === "Wait / No Setup" || Math.abs(diffPct) < FLAT_BUFFER_PCT)
+          ? "Flat"
+          : ((e.type === "Futures Short" && diffPct < 0) || (e.type !== "Futures Short" && diffPct > 0) ? "Right" : "Wrong");
         return [`"${e.timestamp}"`, e.sym, e.type, e.baselinePrice, actual, diffPct.toFixed(2) + "%", outcome].join(",");
       });
       const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
