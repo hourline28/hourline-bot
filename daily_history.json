@@ -1,15 +1,15 @@
 [
   {
     "date": "2026-12-29",
-    "right": 33,
-    "wrong": 8,
-    "flat": 6,
-    "total": 47,
-    "win_rate": 80.5,
-    "top10_right": 5,
-    "top10_wrong": 2,
-    "top10_flat": 3,
-    "top10_win_rate": 71.4
+    "right": 9,
+    "wrong": 30,
+    "flat": 7,
+    "total": 46,
+    "win_rate": 23.1,
+    "top10_right": 1,
+    "top10_wrong": 7,
+    "top10_flat": 2,
+    "top10_win_rate": 12.5
   },
   {
     "date": "2026-12-28",
