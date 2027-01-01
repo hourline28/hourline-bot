@@ -64,7 +64,7 @@ def save_history(history):
 
 
 def record_end_of_day_result(prev_state, today_results):
-    """Grades yesterday's predictions (All 50 and Top 10 Only) against today's morning prices."""
+    """Grades yesterday's predictions (All 50 and Top 10 Only) and saves per-coin details."""
     prev_date = prev_state.get("date")
     prev_coins = prev_state.get("coins", {})
     top10_set = set(prev_state.get("top10_syms", []))
@@ -74,10 +74,12 @@ def record_end_of_day_result(prev_state, today_results):
     today_price_map = {r["sym"]: r["price"] for r in today_results}
     right = wrong = flat = 0
     t10_right = t10_wrong = t10_flat = 0
+    details = []
 
     for sym, info in prev_coins.items():
         m_price = info.get("morning_price")
         m_type = info.get("morning_type")
+        m_score = info.get("score")
         end_price = today_price_map.get(sym, info.get("current_price"))
         if not m_price or not end_price or not m_type or m_type == "Wait / No Setup":
             continue
@@ -87,17 +89,35 @@ def record_end_of_day_result(prev_state, today_results):
         is_right = (m_type == "Futures Short" and diff_pct < 0) or (m_type != "Futures Short" and diff_pct > 0)
 
         if is_flat:
+            outcome = "Flat"
             flat += 1
             if sym in top10_set:
                 t10_flat += 1
         elif is_right:
+            outcome = "Right"
             right += 1
             if sym in top10_set:
                 t10_right += 1
         else:
+            outcome = "Wrong"
             wrong += 1
             if sym in top10_set:
                 t10_wrong += 1
+
+        details.append({
+            "sym": sym,
+            "type": m_type,
+            "baseline_price": m_price,
+            "end_price": end_price,
+            "diff_pct": round(diff_pct, 2),
+            "outcome": outcome,
+            "score": m_score,
+            "is_top10": sym in top10_set,
+        })
+
+    # Sort: Right first, then Wrong, then Flat (by strongest move)
+    outcome_order = {"Right": 0, "Wrong": 1, "Flat": 2}
+    details.sort(key=lambda x: (outcome_order.get(x["outcome"], 3), -abs(x["diff_pct"])))
 
     decided = right + wrong
     win_rate = round((right / decided) * 100.0, 1) if decided > 0 else None
@@ -119,6 +139,7 @@ def record_end_of_day_result(prev_state, today_results):
         "top10_wrong": t10_wrong,
         "top10_flat": t10_flat,
         "top10_win_rate": t10_win_rate,
+        "details": details,
     })
     save_history(history[:365])  # Keep up to 1 full year of daily grades
 
