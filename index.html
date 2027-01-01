@@ -148,7 +148,7 @@
       <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-white">Win-Rate Log History</h2>
-          <p class="text-xs text-slate-400 mt-0.5">End-of-day graded results rolled up by Daily, Weekly, Monthly &amp; Yearly (±0.25% flat buffer).</p>
+          <p class="text-xs text-slate-400 mt-0.5">End-of-day graded results rolled up by Daily, Weekly, Monthly &amp; Yearly (±0.25% flat buffer). Click any row for per-coin details.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -367,6 +367,45 @@
     </div>
   </div>
 
+  <!-- WIN-RATE HISTORY DETAILS MODAL -->
+  <div id="historyModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-4xl w-full p-6 space-y-4 border border-slate-700 max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-3 shrink-0">
+        <div>
+          <h3 id="historyModalTitle" class="text-base font-bold text-white">Win-Rate Breakdown</h3>
+          <p id="historyModalSub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="closeHistoryModalBtn" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Filter Tabs inside Modal -->
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0" id="historyModalTabs">
+        <button data-hmfilter="ALL" class="hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">All</button>
+        <button data-hmfilter="Right" class="hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 text-emerald-400 border border-slate-700 cursor-pointer">Right</button>
+        <button data-hmfilter="Wrong" class="hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 text-rose-400 border border-slate-700 cursor-pointer">Wrong</button>
+        <button data-hmfilter="Flat" class="hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer">Flat</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 border border-slate-800/80 rounded-xl">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-800">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-4 py-2.5">Date</th>
+              <th class="px-4 py-2.5">Coin</th>
+              <th class="px-4 py-2.5">Signal</th>
+              <th class="px-4 py-2.5">Baseline</th>
+              <th class="px-4 py-2.5">End Price</th>
+              <th class="px-4 py-2.5">% Move</th>
+              <th class="px-4 py-2.5">Score</th>
+              <th class="px-4 py-2.5">Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="historyModalBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
@@ -419,6 +458,8 @@
     let activeHistoryPeriod = "daily";
     let activeHistoryScope = "ALL"; // "ALL" or "TOP10"
     let dailyHistoryRows = [];
+    let currentHistoryDetails = [];
+    let activeHmFilter = "ALL";
     let currentPage = 1;
 
     const connBadge = document.getElementById("connBadge");
@@ -576,7 +617,7 @@
 
       const list = Array.from(groups.values()).sort((a, b) => b.key.localeCompare(a.key));
 
-      // Render Table Rows with Win Rate % and Lose Rate %
+      // Render Clickable Table Rows with Win Rate % and Lose Rate %
       body.innerHTML = list.map(g => {
         const decided = g.right + g.wrong;
         const wrVal = decided > 0 ? (g.right / decided) * 100 : null;
@@ -593,8 +634,8 @@
           : "text-rose-400";
 
         return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="px-5 py-2.5 font-semibold text-white mono">${g.key}</td>
+          <tr onclick="openHistoryModal('${g.key}')" class="hover:bg-slate-800/60 transition cursor-pointer" title="Click to view coin-by-coin breakdown">
+            <td class="px-5 py-2.5 font-semibold text-sky-300 hover:text-sky-200 mono">${g.key}</td>
             <td class="px-5 py-2.5 mono text-slate-300">${g.days}</td>
             <td class="px-5 py-2.5 mono text-emerald-400 font-semibold">${g.right}</td>
             <td class="px-5 py-2.5 mono text-rose-400 font-semibold">${g.wrong}</td>
@@ -646,6 +687,104 @@
         console.warn("daily_history.json not created yet:", e);
       }
     }
+
+    function renderHistoryModalTable() {
+      const body = document.getElementById("historyModalBody");
+      const filtered = activeHmFilter === "ALL"
+        ? currentHistoryDetails
+        : currentHistoryDetails.filter(d => d.outcome === activeHmFilter);
+
+      if (!currentHistoryDetails.length) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-4 py-8 text-center text-slate-400">
+              Walang naka-save na per-coin details para sa lumang log na ito.<br/>
+              Simula sa susunod na 8:00 AM PT run, kumpleto na ang breakdown dito.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-4 py-8 text-center text-slate-400">
+              Walang coin sa category na <strong>${activeHmFilter}</strong>.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered.map(d => {
+        const moveCls = d.diff_pct > 0 ? "text-emerald-400" : d.diff_pct < 0 ? "text-rose-400" : "text-slate-400";
+        const outBadge = d.outcome === "Right"
+          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 font-semibold"
+          : d.outcome === "Wrong"
+          ? "bg-rose-500/15 text-rose-400 border-rose-500/30 font-semibold"
+          : "bg-slate-700/40 text-slate-300 border-slate-600/40";
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-2.5 mono text-slate-400 whitespace-nowrap">${d.date}</td>
+            <td class="px-4 py-2.5 font-bold text-white whitespace-nowrap">
+              ${d.sym}
+              ${d.is_top10 ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">TOP10</span>' : ""}
+            </td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <span class="text-[11px] px-2 py-0.5 rounded-md border ${sigBadge(d.type)}">${d.type}</span>
+            </td>
+            <td class="px-4 py-2.5 mono text-slate-300">${fmtPrice(d.baseline_price)}</td>
+            <td class="px-4 py-2.5 mono text-white">${fmtPrice(d.end_price)}</td>
+            <td class="px-4 py-2.5 mono font-medium ${moveCls}">${d.diff_pct >= 0 ? "+" : ""}${Number(d.diff_pct).toFixed(2)}%</td>
+            <td class="px-4 py-2.5 mono text-sky-400">${d.score !== null && d.score !== undefined ? d.score : "—"}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-md border ${outBadge}">${d.outcome}</span>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    window.openHistoryModal = function(periodKey) {
+      const matchingDays = dailyHistoryRows.filter(d => {
+        let key = d.date;
+        if (activeHistoryPeriod === "weekly") key = getIsoWeekKey(d.date);
+        else if (activeHistoryPeriod === "monthly") key = d.date.slice(0, 7);
+        else if (activeHistoryPeriod === "yearly") key = d.date.slice(0, 4);
+        return key === periodKey;
+      });
+
+      const items = [];
+      matchingDays.forEach(d => {
+        (d.details || []).forEach(c => {
+          if (activeHistoryScope === "TOP10" && !c.is_top10) return;
+          items.push({ ...c, date: d.date });
+        });
+      });
+
+      currentHistoryDetails = items;
+      activeHmFilter = "ALL";
+
+      const rCount = items.filter(x => x.outcome === "Right").length;
+      const wCount = items.filter(x => x.outcome === "Wrong").length;
+      const fCount = items.filter(x => x.outcome === "Flat").length;
+      const scopeLabel = activeHistoryScope === "TOP10" ? "Top 10 Only" : "All 50";
+
+      document.getElementById("historyModalTitle").textContent = `${periodKey} Breakdown (${scopeLabel})`;
+      document.getElementById("historyModalSub").textContent = items.length
+        ? `${rCount} Right • ${wCount} Wrong • ${fCount} Flat (${items.length} graded coin entries)`
+        : "No per-coin details saved for this period yet.";
+
+      document.querySelectorAll(".hmfilter-btn").forEach(b => {
+        const active = b.dataset.hmfilter === "ALL";
+        b.className = active
+          ? "hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer"
+          : "hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+      });
+
+      renderHistoryModalTable();
+      const modal = document.getElementById("historyModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
 
     // ---------------- NETWORK / MULTI-EXCHANGE FALLBACK ----------------
     async function fetchWithTimeout(url, ms = 5000) {
@@ -1400,6 +1539,23 @@
       document.getElementById("noteModal").classList.add("hidden");
       document.getElementById("noteModal").classList.remove("flex");
     };
+
+    document.getElementById("closeHistoryModalBtn").onclick = () => {
+      const modal = document.getElementById("historyModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.querySelectorAll(".hmfilter-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeHmFilter = btn.dataset.hmfilter;
+        document.querySelectorAll(".hmfilter-btn").forEach(b => {
+          b.className = "hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 cursor-pointer";
+        });
+        btn.className = "hmfilter-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer";
+        renderHistoryModalTable();
+      };
+    });
 
     document.querySelectorAll(".scope-tab").forEach(btn => {
       btn.onclick = () => {
