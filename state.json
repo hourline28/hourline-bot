@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31 04:47 PM PT",
+  "last_updated": "2026-12-31 05:59 PM PT",
   "top10_syms": [
     "AAVE",
     "THETA",
@@ -18,63 +18,63 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 49239.25,
-      "current_price": 49227.95,
+      "current_price": 49125.67,
       "score": 53.5
     },
     "ETH": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 1584.06,
-      "current_price": 1596.55,
+      "current_price": 1587.72,
       "score": 62.8
     },
     "SOL": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 59.11,
-      "current_price": 59.91,
+      "current_price": 59.56,
       "score": 74.1
     },
     "BNB": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 460.6,
-      "current_price": 463.4,
+      "current_price": 462.4,
       "score": 70.7
     },
     "XRP": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.7332,
-      "current_price": 0.7407,
+      "current_price": 0.7394,
       "score": 75.2
     },
     "DOGE": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.04598,
-      "current_price": 0.04609,
+      "current_price": 0.04601,
       "score": 74.3
     },
     "ADA": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.1244,
-      "current_price": 0.1241,
+      "current_price": 0.1235,
       "score": 73.7
     },
     "TRX": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.2863,
-      "current_price": 0.286,
+      "current_price": 0.2864,
       "score": 62.2
     },
     "AVAX": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 5.463,
-      "current_price": 5.517,
+      "current_price": 5.491,
       "score": 75.0
     },
     "SHIB": {
@@ -88,77 +88,77 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 7.368,
-      "current_price": 7.398,
+      "current_price": 7.371,
       "score": 75.5
     },
     "DOT": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.519,
-      "current_price": 0.522,
+      "current_price": 0.521,
       "score": 75.9
     },
     "BCH": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 181.8,
-      "current_price": 183.1,
+      "current_price": 182.5,
       "score": 74.1
     },
     "NEAR": {
       "morning_type": "Wait / No Setup",
       "last_alerted_type": "Wait / No Setup",
       "morning_price": 2.508,
-      "current_price": 2.504,
+      "current_price": 2.48,
       "score": 26.7
     },
     "LTC": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 39.98,
-      "current_price": 39.9,
+      "current_price": 39.85,
       "score": 72.5
     },
     "SUI": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.5403,
-      "current_price": 0.5519,
+      "current_price": 0.5462,
       "score": 74.8
     },
     "PEPE": {
       "morning_type": "Wait / No Setup",
       "last_alerted_type": "Wait / No Setup",
       "morning_price": 3.74e-06,
-      "current_price": 3.74e-06,
+      "current_price": 3.73e-06,
       "score": 31.0
     },
     "UNI": {
       "morning_type": "Wait / No Setup",
       "last_alerted_type": "Wait / No Setup",
       "morning_price": 4.804,
-      "current_price": 4.797,
+      "current_price": 4.769,
       "score": 34.3
     },
     "APT": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.3197,
-      "current_price": 0.3207,
+      "current_price": 0.3197,
       "score": 75.3
     },
     "ICP": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 1.397,
-      "current_price": 1.388,
+      "current_price": 1.387,
       "score": 74.6
     },
     "FET": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0707,
-      "current_price": 0.0708,
+      "current_price": 0.0709,
       "score": 74.6
     },
     "ETC": {
@@ -172,98 +172,98 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.984,
-      "current_price": 0.99,
+      "current_price": 0.974,
       "score": 73.9
     },
     "POL": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.05554,
-      "current_price": 0.05505,
+      "current_price": 0.0544,
       "score": 75.5
     },
     "FIL": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.447,
-      "current_price": 0.4536,
+      "current_price": 0.4498,
       "score": 53.3
     },
     "ARB": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.093,
-      "current_price": 0.0948,
+      "current_price": 0.0942,
       "score": 64.8
     },
     "OP": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0621,
-      "current_price": 0.0622,
+      "current_price": 0.0621,
       "score": 93.6
     },
     "ATOM": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.956,
-      "current_price": 0.948,
+      "current_price": 0.951,
       "score": 64.1
     },
     "INJ": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 4.986,
-      "current_price": 4.995,
+      "current_price": 4.953,
       "score": 74.8
     },
     "IMX": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0709,
-      "current_price": 0.0697,
+      "current_price": 0.0702,
       "score": 61.3
     },
     "STX": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.1778,
-      "current_price": 0.1753,
+      "current_price": 0.1749,
       "score": 72.6
     },
     "AAVE": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 92.98,
-      "current_price": 94.07,
+      "current_price": 93.48,
       "score": 113.9
     },
     "GRT": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.01309,
-      "current_price": 0.01311,
+      "current_price": 0.01307,
       "score": 74.0
     },
     "RUNE": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.467,
-      "current_price": 0.463,
+      "current_price": 0.464,
       "score": 66.0
     },
     "SEI": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0293,
-      "current_price": 0.02977,
+      "current_price": 0.02991,
       "score": 74.2
     },
     "ALGO": {
       "morning_type": "Spot Long",
       "last_alerted_type": "Spot Long",
       "morning_price": 0.1092,
-      "current_price": 0.1118,
+      "current_price": 0.1111,
       "score": 67.1
     },
     "FTM": {
@@ -277,14 +277,14 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.02784,
-      "current_price": 0.02748,
+      "current_price": 0.02746,
       "score": 77.2
     },
     "MANA": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0437,
-      "current_price": 0.0434,
+      "current_price": 0.0437,
       "score": 76.0
     },
     "AXS": {
@@ -298,28 +298,28 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.0947,
-      "current_price": 0.0955,
+      "current_price": 0.0963,
       "score": 94.7
     },
     "HBAR": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.04309,
-      "current_price": 0.04303,
+      "current_price": 0.04317,
       "score": 76.7
     },
     "VET": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.003839,
-      "current_price": 0.003872,
+      "current_price": 0.003869,
       "score": 74.9
     },
     "EGLD": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 2.399,
-      "current_price": 2.478,
+      "current_price": 2.45,
       "score": 68.3
     },
     "EOS": {
@@ -333,35 +333,35 @@
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.01217,
-      "current_price": 0.01228,
+      "current_price": 0.01231,
       "score": 52.4
     },
     "XTZ": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.1895,
-      "current_price": 0.1929,
+      "current_price": 0.1946,
       "score": 63.4
     },
     "GALA": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.000791,
-      "current_price": 0.000795,
+      "current_price": 0.000794,
       "score": 93.6
     },
     "CHZ": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.00628,
-      "current_price": 0.00632,
+      "current_price": 0.00628,
       "score": 74.0
     },
     "KAVA": {
       "morning_type": "Futures Short",
       "last_alerted_type": "Futures Short",
       "morning_price": 0.02472,
-      "current_price": 0.02502,
+      "current_price": 0.02487,
       "score": 78.0
     }
   }
