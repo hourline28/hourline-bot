@@ -698,8 +698,8 @@
         body.innerHTML = `
           <tr>
             <td colspan="8" class="px-4 py-8 text-center text-slate-400">
-              Walang naka-save na per-coin details para sa lumang log na ito.<br/>
-              Simula sa susunod na 8:00 AM PT run, kumpleto na ang breakdown dito.
+              No per-coin details were saved for this older log.<br/>
+              Starting with the next 8:00 AM PT run, the full breakdown will appear here.
             </td>
           </tr>`;
         return;
@@ -709,7 +709,7 @@
         body.innerHTML = `
           <tr>
             <td colspan="8" class="px-4 py-8 text-center text-slate-400">
-              Walang coin sa category na <strong>${activeHmFilter}</strong>.
+              No coins found in the <strong>${activeHmFilter}</strong> category.
             </td>
           </tr>`;
         return;
