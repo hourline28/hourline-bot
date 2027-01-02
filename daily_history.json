@@ -1,5 +1,469 @@
 [
   {
+    "date": "2027-01-01",
+    "right": 44,
+    "wrong": 0,
+    "flat": 1,
+    "total": 45,
+    "win_rate": 100.0,
+    "top10_right": 10,
+    "top10_wrong": 0,
+    "top10_flat": 0,
+    "top10_win_rate": 100.0,
+    "details": [
+      {
+        "sym": "GALA",
+        "type": "Futures Short",
+        "baseline_price": 0.000801,
+        "end_price": 0.000696,
+        "diff_pct": -13.11,
+        "outcome": "Right",
+        "score": 72.5,
+        "is_top10": false
+      },
+      {
+        "sym": "INJ",
+        "type": "Futures Short",
+        "baseline_price": 5.123,
+        "end_price": 4.469,
+        "diff_pct": -12.77,
+        "outcome": "Right",
+        "score": 54.7,
+        "is_top10": false
+      },
+      {
+        "sym": "FLOW",
+        "type": "Futures Short",
+        "baseline_price": 0.01232,
+        "end_price": 0.01096,
+        "diff_pct": -11.04,
+        "outcome": "Right",
+        "score": 62.1,
+        "is_top10": false
+      },
+      {
+        "sym": "STX",
+        "type": "Futures Short",
+        "baseline_price": 0.1814,
+        "end_price": 0.1632,
+        "diff_pct": -10.03,
+        "outcome": "Right",
+        "score": 63.6,
+        "is_top10": false
+      },
+      {
+        "sym": "IMX",
+        "type": "Futures Short",
+        "baseline_price": 0.0707,
+        "end_price": 0.0637,
+        "diff_pct": -9.9,
+        "outcome": "Right",
+        "score": 60.9,
+        "is_top10": false
+      },
+      {
+        "sym": "APT",
+        "type": "Futures Short",
+        "baseline_price": 0.3306,
+        "end_price": 0.298,
+        "diff_pct": -9.86,
+        "outcome": "Right",
+        "score": 75.2,
+        "is_top10": true
+      },
+      {
+        "sym": "ARB",
+        "type": "Futures Short",
+        "baseline_price": 0.0962,
+        "end_price": 0.0868,
+        "diff_pct": -9.77,
+        "outcome": "Right",
+        "score": 61.7,
+        "is_top10": false
+      },
+      {
+        "sym": "ADA",
+        "type": "Futures Short",
+        "baseline_price": 0.1294,
+        "end_price": 0.1175,
+        "diff_pct": -9.2,
+        "outcome": "Right",
+        "score": 55.8,
+        "is_top10": false
+      },
+      {
+        "sym": "AAVE",
+        "type": "Futures Short",
+        "baseline_price": 97.93,
+        "end_price": 88.99,
+        "diff_pct": -9.13,
+        "outcome": "Right",
+        "score": 78.5,
+        "is_top10": true
+      },
+      {
+        "sym": "SAND",
+        "type": "Futures Short",
+        "baseline_price": 0.02786,
+        "end_price": 0.02532,
+        "diff_pct": -9.12,
+        "outcome": "Right",
+        "score": 73.1,
+        "is_top10": false
+      },
+      {
+        "sym": "AXS",
+        "type": "Futures Short",
+        "baseline_price": 0.546,
+        "end_price": 0.497,
+        "diff_pct": -8.97,
+        "outcome": "Right",
+        "score": 62.9,
+        "is_top10": false
+      },
+      {
+        "sym": "THETA",
+        "type": "Futures Short",
+        "baseline_price": 0.0948,
+        "end_price": 0.0863,
+        "diff_pct": -8.97,
+        "outcome": "Right",
+        "score": 72.6,
+        "is_top10": false
+      },
+      {
+        "sym": "MANA",
+        "type": "Futures Short",
+        "baseline_price": 0.0442,
+        "end_price": 0.0403,
+        "diff_pct": -8.82,
+        "outcome": "Right",
+        "score": 74.1,
+        "is_top10": true
+      },
+      {
+        "sym": "ICP",
+        "type": "Futures Short",
+        "baseline_price": 1.424,
+        "end_price": 1.299,
+        "diff_pct": -8.78,
+        "outcome": "Right",
+        "score": 74.5,
+        "is_top10": true
+      },
+      {
+        "sym": "SUI",
+        "type": "Futures Short",
+        "baseline_price": 0.5624,
+        "end_price": 0.5132,
+        "diff_pct": -8.75,
+        "outcome": "Right",
+        "score": 74.3,
+        "is_top10": true
+      },
+      {
+        "sym": "DOT",
+        "type": "Futures Short",
+        "baseline_price": 0.542,
+        "end_price": 0.495,
+        "diff_pct": -8.67,
+        "outcome": "Right",
+        "score": 63.8,
+        "is_top10": false
+      },
+      {
+        "sym": "OP",
+        "type": "Futures Short",
+        "baseline_price": 0.0649,
+        "end_price": 0.0594,
+        "diff_pct": -8.47,
+        "outcome": "Right",
+        "score": 56.5,
+        "is_top10": false
+      },
+      {
+        "sym": "POL",
+        "type": "Futures Short",
+        "baseline_price": 0.0555,
+        "end_price": 0.05092,
+        "diff_pct": -8.25,
+        "outcome": "Right",
+        "score": 72.7,
+        "is_top10": false
+      },
+      {
+        "sym": "FET",
+        "type": "Futures Short",
+        "baseline_price": 0.073,
+        "end_price": 0.0671,
+        "diff_pct": -8.08,
+        "outcome": "Right",
+        "score": 75.1,
+        "is_top10": true
+      },
+      {
+        "sym": "HBAR",
+        "type": "Futures Short",
+        "baseline_price": 0.04419,
+        "end_price": 0.0407,
+        "diff_pct": -7.9,
+        "outcome": "Right",
+        "score": 74.5,
+        "is_top10": true
+      },
+      {
+        "sym": "SEI",
+        "type": "Futures Short",
+        "baseline_price": 0.03035,
+        "end_price": 0.02798,
+        "diff_pct": -7.81,
+        "outcome": "Right",
+        "score": 72.5,
+        "is_top10": false
+      },
+      {
+        "sym": "ETH",
+        "type": "Futures Short",
+        "baseline_price": 1614.93,
+        "end_price": 1489.11,
+        "diff_pct": -7.79,
+        "outcome": "Right",
+        "score": 63.0,
+        "is_top10": false
+      },
+      {
+        "sym": "LINK",
+        "type": "Futures Short",
+        "baseline_price": 7.539,
+        "end_price": 6.97,
+        "diff_pct": -7.55,
+        "outcome": "Right",
+        "score": 73.8,
+        "is_top10": false
+      },
+      {
+        "sym": "ETC",
+        "type": "Futures Short",
+        "baseline_price": 4.78,
+        "end_price": 4.42,
+        "diff_pct": -7.53,
+        "outcome": "Right",
+        "score": 84.8,
+        "is_top10": true
+      },
+      {
+        "sym": "AVAX",
+        "type": "Futures Short",
+        "baseline_price": 5.655,
+        "end_price": 5.238,
+        "diff_pct": -7.37,
+        "outcome": "Right",
+        "score": 74.6,
+        "is_top10": true
+      },
+      {
+        "sym": "GRT",
+        "type": "Futures Short",
+        "baseline_price": 0.01339,
+        "end_price": 0.01242,
+        "diff_pct": -7.24,
+        "outcome": "Right",
+        "score": 73.9,
+        "is_top10": false
+      },
+      {
+        "sym": "CHZ",
+        "type": "Futures Short",
+        "baseline_price": 0.00638,
+        "end_price": 0.00595,
+        "diff_pct": -6.74,
+        "outcome": "Right",
+        "score": 72.9,
+        "is_top10": false
+      },
+      {
+        "sym": "FIL",
+        "type": "Futures Short",
+        "baseline_price": 0.4488,
+        "end_price": 0.4191,
+        "diff_pct": -6.62,
+        "outcome": "Right",
+        "score": 53.1,
+        "is_top10": false
+      },
+      {
+        "sym": "SOL",
+        "type": "Futures Short",
+        "baseline_price": 60.78,
+        "end_price": 56.82,
+        "diff_pct": -6.52,
+        "outcome": "Right",
+        "score": 53.6,
+        "is_top10": false
+      },
+      {
+        "sym": "DOGE",
+        "type": "Futures Short",
+        "baseline_price": 0.04629,
+        "end_price": 0.04327,
+        "diff_pct": -6.52,
+        "outcome": "Right",
+        "score": 72.3,
+        "is_top10": false
+      },
+      {
+        "sym": "EGLD",
+        "type": "Futures Short",
+        "baseline_price": 2.456,
+        "end_price": 2.301,
+        "diff_pct": -6.31,
+        "outcome": "Right",
+        "score": 54.5,
+        "is_top10": false
+      },
+      {
+        "sym": "VET",
+        "type": "Futures Short",
+        "baseline_price": 0.003874,
+        "end_price": 0.003649,
+        "diff_pct": -5.81,
+        "outcome": "Right",
+        "score": 72.1,
+        "is_top10": false
+      },
+      {
+        "sym": "ATOM",
+        "type": "Futures Short",
+        "baseline_price": 0.957,
+        "end_price": 0.903,
+        "diff_pct": -5.64,
+        "outcome": "Right",
+        "score": 60.4,
+        "is_top10": false
+      },
+      {
+        "sym": "XTZ",
+        "type": "Futures Short",
+        "baseline_price": 0.1964,
+        "end_price": 0.1855,
+        "diff_pct": -5.55,
+        "outcome": "Right",
+        "score": 64.9,
+        "is_top10": false
+      },
+      {
+        "sym": "RENDER",
+        "type": "Futures Short",
+        "baseline_price": 1.0,
+        "end_price": 0.947,
+        "diff_pct": -5.3,
+        "outcome": "Right",
+        "score": 72.7,
+        "is_top10": false
+      },
+      {
+        "sym": "XRP",
+        "type": "Futures Short",
+        "baseline_price": 0.7497,
+        "end_price": 0.7107,
+        "diff_pct": -5.2,
+        "outcome": "Right",
+        "score": 73.3,
+        "is_top10": false
+      },
+      {
+        "sym": "RUNE",
+        "type": "Futures Short",
+        "baseline_price": 0.471,
+        "end_price": 0.448,
+        "diff_pct": -4.88,
+        "outcome": "Right",
+        "score": 52.9,
+        "is_top10": false
+      },
+      {
+        "sym": "BTC",
+        "type": "Futures Short",
+        "baseline_price": 49113.68,
+        "end_price": 46763.74,
+        "diff_pct": -4.78,
+        "outcome": "Right",
+        "score": 52.5,
+        "is_top10": false
+      },
+      {
+        "sym": "BCH",
+        "type": "Futures Short",
+        "baseline_price": 184.6,
+        "end_price": 175.9,
+        "diff_pct": -4.71,
+        "outcome": "Right",
+        "score": 60.4,
+        "is_top10": false
+      },
+      {
+        "sym": "SHIB",
+        "type": "Futures Short",
+        "baseline_price": 3.03e-06,
+        "end_price": 2.89e-06,
+        "diff_pct": -4.62,
+        "outcome": "Right",
+        "score": 74.0,
+        "is_top10": true
+      },
+      {
+        "sym": "BNB",
+        "type": "Futures Short",
+        "baseline_price": 463.6,
+        "end_price": 445.3,
+        "diff_pct": -3.95,
+        "outcome": "Right",
+        "score": 62.0,
+        "is_top10": false
+      },
+      {
+        "sym": "LTC",
+        "type": "Futures Short",
+        "baseline_price": 40.23,
+        "end_price": 38.86,
+        "diff_pct": -3.41,
+        "outcome": "Right",
+        "score": 72.6,
+        "is_top10": false
+      },
+      {
+        "sym": "KAVA",
+        "type": "Futures Short",
+        "baseline_price": 0.02538,
+        "end_price": 0.02511,
+        "diff_pct": -1.06,
+        "outcome": "Right",
+        "score": 73.8,
+        "is_top10": false
+      },
+      {
+        "sym": "TRX",
+        "type": "Futures Short",
+        "baseline_price": 0.2866,
+        "end_price": 0.2843,
+        "diff_pct": -0.8,
+        "outcome": "Right",
+        "score": 62.1,
+        "is_top10": false
+      },
+      {
+        "sym": "EOS",
+        "type": "Spot Long",
+        "baseline_price": 0.7799,
+        "end_price": 0.7799,
+        "diff_pct": 0.0,
+        "outcome": "Flat",
+        "score": 73.8,
+        "is_top10": false
+      }
+    ]
+  },
+  {
     "date": "2026-12-31",
     "right": 3,
     "wrong": 37,
